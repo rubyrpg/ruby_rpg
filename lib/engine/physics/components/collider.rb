@@ -137,7 +137,7 @@ module Engine
         end
 
         def body_local_center(relative_position, relative_rotation)
-          relative_position + Engine::Quaternion.from_xyzw(*relative_rotation).rotate(@center)
+          relative_position + relative_rotation.rotate(@center)
         end
 
         def register_callback(type, &block)
