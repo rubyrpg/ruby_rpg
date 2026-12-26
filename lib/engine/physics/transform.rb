@@ -31,16 +31,6 @@ module Engine
         quaternion.to_xyzw
       end
 
-      # Converts an Engine::Quaternion (or Box3D [x, y, z, w] array) into the
-      # physics-space quaternion used by Box3D.
-      def quaternion(value)
-        if value.is_a?(Engine::Quaternion)
-          engine_quaternion_to_physics(value)
-        else
-          quaternion_from_box3d(value)
-        end
-      end
-
       def world_position(game_object)
         vector(game_object.world_pos)
       end
