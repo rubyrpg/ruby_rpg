@@ -52,7 +52,7 @@ module Engine
 
         def linear_velocity=(value)
           @linear_velocity = Transform.vector(value)
-          body.linear_velocity = Transform.array(@linear_velocity) if body
+          body.linear_velocity = Transform.box3d_vector(@linear_velocity) if body
         end
 
         def angular_velocity
@@ -65,7 +65,7 @@ module Engine
 
         def angular_velocity=(value)
           @angular_velocity = Transform.vector(value)
-          body.angular_velocity = Transform.array(@angular_velocity) if body
+          body.angular_velocity = Transform.box3d_vector(@angular_velocity) if body
         end
 
         def linear_damping
@@ -138,35 +138,35 @@ module Engine
         def apply_force(force, point = nil, wake: true)
           attached_body = body!
           if point
-            attached_body.apply_force(Transform.array(force), Transform.array(point), wake: wake)
+            attached_body.apply_force(Transform.box3d_vector(force), Transform.box3d_vector(point), wake: wake)
           else
-            attached_body.apply_force_to_center(Transform.array(force), wake: wake)
+            attached_body.apply_force_to_center(Transform.box3d_vector(force), wake: wake)
           end
         end
 
         def apply_force_to_center(force, wake: true)
-          body!.apply_force_to_center(Transform.array(force), wake: wake)
+          body!.apply_force_to_center(Transform.box3d_vector(force), wake: wake)
         end
 
         def apply_torque(torque)
-          body!.apply_torque(Transform.array(torque))
+          body!.apply_torque(Transform.box3d_vector(torque))
         end
 
         def apply_linear_impulse(impulse, point = nil, wake: true)
           attached_body = body!
           if point
-            attached_body.apply_linear_impulse(Transform.array(impulse), Transform.array(point), wake: wake)
+            attached_body.apply_linear_impulse(Transform.box3d_vector(impulse), Transform.box3d_vector(point), wake: wake)
           else
-            attached_body.apply_linear_impulse_to_center(Transform.array(impulse), wake: wake)
+            attached_body.apply_linear_impulse_to_center(Transform.box3d_vector(impulse), wake: wake)
           end
         end
 
         def apply_linear_impulse_to_center(impulse, wake: true)
-          body!.apply_linear_impulse_to_center(Transform.array(impulse), wake: wake)
+          body!.apply_linear_impulse_to_center(Transform.box3d_vector(impulse), wake: wake)
         end
 
         def apply_angular_impulse(impulse)
-          body!.apply_angular_impulse(Transform.array(impulse))
+          body!.apply_angular_impulse(Transform.box3d_vector(impulse))
         end
 
         def _attach_body(body)
@@ -176,10 +176,10 @@ module Engine
         def _body_options(position:, rotation:)
           options = {
             type: @body_type,
-            position: Transform.array(position),
+            position: Transform.box3d_vector(position),
             rotation: Transform.quaternion_to_box3d(rotation),
-            linear_velocity: Transform.array(@linear_velocity),
-            angular_velocity: Transform.array(@angular_velocity),
+            linear_velocity: Transform.box3d_vector(@linear_velocity),
+            angular_velocity: Transform.box3d_vector(@angular_velocity),
             linear_damping: @linear_damping.to_f,
             angular_damping: @angular_damping.to_f,
             gravity_scale: @gravity_scale.to_f,

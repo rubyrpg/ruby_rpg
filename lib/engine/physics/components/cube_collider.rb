@@ -24,8 +24,8 @@ module Engine
           local_quaternion = Transform.engine_quaternion_to_physics(@rotation)
           rotation = relative_rotation * local_quaternion
           body.create_box_shape(
-            half_extents: Transform.array(@half_extents),
-            center: Transform.array(center),
+            half_extents: Transform.box3d_vector(@half_extents),
+            center: Transform.box3d_vector(center),
             rotation: Transform.quaternion_to_box3d(rotation),
             **shape_options
           )

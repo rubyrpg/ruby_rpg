@@ -30,7 +30,7 @@ module Engine
     class << self
       def world
         @world = nil if @world && !@world.valid?
-        @world ||= Box3D::World.new(gravity: Transform.array(@gravity))
+        @world ||= Box3D::World.new(gravity: Transform.box3d_vector(@gravity))
       end
 
       def gravity
@@ -39,7 +39,7 @@ module Engine
 
       def gravity=(value)
         @gravity = Transform.vector(value)
-        @world.gravity = Transform.array(@gravity) if @world&.valid?
+        @world.gravity = Transform.box3d_vector(@gravity) if @world&.valid?
       end
 
       def sub_steps
@@ -117,7 +117,7 @@ module Engine
       end
 
       def cast_ray(origin, translation, mask_bits: nil, category_bits: nil)
-        origin_array = Transform.array(origin)
+        origin_array = Transform.box3d_vector(origin)
         translation_vector = Transform.vector(translation)
         raise ArgumentError, "translation must be non-zero" if translation_vector.magnitude <= 0.0
 
@@ -128,7 +128,7 @@ module Engine
         filter[:mask_bits] = mask_bits unless mask_bits.nil?
         filter[:category_bits] = category_bits unless category_bits.nil?
 
-        hit = @world.cast_ray_closest(origin_array, Transform.array(translation_vector), **filter)
+        hit = @world.cast_ray_closest(origin_array, Transform.box3d_vector(translation_vector), **filter)
         return nil unless hit
 
         RaycastHit.new(
@@ -229,7 +229,7 @@ module Engine
           else
             world.create_body(
               type: :static,
-              position: Transform.array(position),
+              position: Transform.box3d_vector(position),
               rotation: Transform.quaternion_to_box3d(rotation),
               name: owner.name
             )
@@ -291,7 +291,7 @@ module Engine
           rotated = !current_rotation.same_rotation?(entry.last_rotation)
           next unless moved || rotated
 
-          body.position = Transform.array(current_position) if moved
+          body.position = Transform.box3d_vector(current_position) if moved
           body.rotation = Transform.quaternion_to_box3d(current_rotation) if rotated
           body.awake = true if body.type == :dynamic
 

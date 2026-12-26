@@ -14,7 +14,7 @@ module Engine
         Vector[coords[0].to_f, coords[1].to_f, coords[2].to_f]
       end
 
-      def array(value)
+      def box3d_vector(value)
         vector(value).to_a
       end
 
