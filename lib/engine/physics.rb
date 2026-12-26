@@ -336,32 +336,38 @@ module Engine
       end
 
       def dispatch_events
-        dispatch_contact_events(:contact_begin, @world.contact_begin_events)
-        dispatch_contact_events(:contact_end, @world.contact_end_events)
-        dispatch_hit_events
-        dispatch_sensor_events(:sensor_begin, @world.sensor_begin_events)
-        dispatch_sensor_events(:sensor_end, @world.sensor_end_events)
+        return unless @world&.valid?
+
+        begin
+          contact_begins = build_contact_events(:contact_begin, @world.contact_begin_events)
+          contact_ends = build_contact_events(:contact_end, @world.contact_end_events)
+          contact_hits = build_hit_events(@world.contact_hit_events)
+          sensor_begins = build_sensor_events(:sensor_begin, @world.sensor_begin_events)
+          sensor_ends = build_sensor_events(:sensor_end, @world.sensor_end_events)
+        rescue Box3D::Error
+          return
+        end
+
+        dispatch_contact_events(:contact_begin, contact_begins)
+        dispatch_contact_events(:contact_end, contact_ends)
+        dispatch_hit_events(contact_hits)
+        dispatch_sensor_events(:sensor_begin, sensor_begins)
+        dispatch_sensor_events(:sensor_end, sensor_ends)
       end
 
-      def dispatch_contact_events(type, raw_events)
-        events = raw_events.filter_map do |event|
+      def build_contact_events(type, raw_events)
+        event_class = type == :contact_begin ? ContactBeginEvent : ContactEndEvent
+        raw_events.filter_map do |event|
           a = @shape_owners[event.shape_a]
           b = @shape_owners[event.shape_b]
           next unless a && b
 
-          event_class = type == :contact_begin ? ContactBeginEvent : ContactEndEvent
           event_class.new(a: a, b: b)
-        end
-
-        events.each do |event|
-          @listeners[type].each { |listener| listener.call(event) }
-          notify_collider_callbacks(event.a, type, event.b)
-          notify_collider_callbacks(event.b, type, event.a)
         end
       end
 
-      def dispatch_hit_events
-        events = @world.contact_hit_events.filter_map do |event|
+      def build_hit_events(raw_events)
+        raw_events.filter_map do |event|
           a = @shape_owners[event.shape_a]
           b = @shape_owners[event.shape_b]
           next unless a && b
@@ -374,28 +380,61 @@ module Engine
             approach_speed: event.approach_speed
           )
         end
-
-        events.each do |event|
-          @listeners[:contact_hit].each { |listener| listener.call(event) }
-          kwargs = { point: event.point, normal: event.normal, approach_speed: event.approach_speed }
-          notify_collider_callbacks(event.a, :contact_hit, event.b, **kwargs)
-          notify_collider_callbacks(event.b, :contact_hit, event.a, **kwargs)
-        end
       end
 
-      def dispatch_sensor_events(type, raw_events)
+      def build_sensor_events(type, raw_events)
         event_class = type == :sensor_begin ? SensorBeginEvent : SensorEndEvent
-        events = raw_events.filter_map do |event|
+        raw_events.filter_map do |event|
           sensor = @shape_owners[event.sensor]
           visitor = @shape_owners[event.visitor]
           next unless sensor && visitor
 
           event_class.new(sensor: sensor, visitor: visitor)
         end
+      end
 
+      def dispatch_contact_events(type, events)
         events.each do |event|
-          @listeners[type].each { |listener| listener.call(event) }
+          break unless @world&.valid?
+          next if event.a.destroyed? || event.b.destroyed?
+
+          @listeners[type].dup.each { |listener| listener.call(event) }
+          next if event.a.destroyed? || event.b.destroyed?
+
+          notify_collider_callbacks(event.a, type, event.b)
+          next if event.a.destroyed? || event.b.destroyed?
+
+          notify_collider_callbacks(event.b, type, event.a)
+        end
+      end
+
+      def dispatch_hit_events(events)
+        events.each do |event|
+          break unless @world&.valid?
+          next if event.a.destroyed? || event.b.destroyed?
+
+          @listeners[:contact_hit].dup.each { |listener| listener.call(event) }
+          next if event.a.destroyed? || event.b.destroyed?
+
+          kwargs = { point: event.point, normal: event.normal, approach_speed: event.approach_speed }
+          notify_collider_callbacks(event.a, :contact_hit, event.b, **kwargs)
+          next if event.a.destroyed? || event.b.destroyed?
+
+          notify_collider_callbacks(event.b, :contact_hit, event.a, **kwargs)
+        end
+      end
+
+      def dispatch_sensor_events(type, events)
+        events.each do |event|
+          break unless @world&.valid?
+          next if event.sensor.destroyed? || event.visitor.destroyed?
+
+          @listeners[type].dup.each { |listener| listener.call(event) }
+          next if event.sensor.destroyed? || event.visitor.destroyed?
+
           notify_collider_callbacks(event.sensor, type, event.visitor)
+          next if event.sensor.destroyed? || event.visitor.destroyed?
+
           notify_collider_callbacks(event.visitor, type, event.sensor)
         end
       end
@@ -403,7 +442,9 @@ module Engine
       def notify_collider_callbacks(collider, type, *args, **kwargs)
         return if collider.nil? || collider.destroyed?
 
-        collider._callbacks_for(type).each do |callback|
+        collider._callbacks_for(type).dup.each do |callback|
+          break if collider.destroyed?
+
           if kwargs.empty?
             callback.call(*args)
           else

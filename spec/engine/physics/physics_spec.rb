@@ -263,6 +263,65 @@ describe Engine::Physics do
       expect(events).to be_empty
     end
 
+    it "stops invoking callbacks once a collider is destroyed during dispatch" do
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+      Engine::GameObject.create(components: [floor_collider])
+      sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
+      sphere = Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+        Engine::Physics::Components::Rigidbody.create,
+        sphere_collider
+      ])
+
+      first_called = false
+      second_called = false
+      sphere_collider.contact_begin do
+        first_called = true
+        sphere.destroy!
+      end
+      sphere_collider.contact_begin { second_called = true }
+
+      expect { 120.times { described_class.step(1.0 / 60.0) } }.not_to raise_error
+      expect(first_called).to be(true)
+      expect(second_called).to be(false)
+    end
+
+    it "handles resetting physics from inside an event callback" do
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+      Engine::GameObject.create(components: [floor_collider])
+      sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
+      Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+        Engine::Physics::Components::Rigidbody.create,
+        sphere_collider
+      ])
+
+      resets = 0
+      sphere_collider.contact_begin do
+        resets += 1
+        described_class.reset!
+      end
+
+      expect { 120.times { described_class.step(1.0 / 60.0) } }.not_to raise_error
+      expect(resets).to eq(1)
+    end
+
+    it "allows callbacks to be unregistered" do
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+      Engine::GameObject.create(components: [floor_collider])
+      sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
+      Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+        Engine::Physics::Components::Rigidbody.create,
+        sphere_collider
+      ])
+
+      called = false
+      handler = sphere_collider.contact_begin { called = true }
+      sphere_collider.off_contact_begin(handler)
+
+      120.times { described_class.step(1.0 / 60.0) }
+
+      expect(called).to be(false)
+    end
+
     it "supports unsubscribing listeners" do
       calls = 0
       listener = proc { calls += 1 }

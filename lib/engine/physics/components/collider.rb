@@ -65,6 +65,33 @@ module Engine
         alias on_sensor_begin sensor_begin
         alias on_sensor_end sensor_end
 
+        def off(event_type, block = nil)
+          callbacks = @callbacks && @callbacks[event_type]
+          return unless callbacks
+
+          block ? callbacks.delete(block) : callbacks.clear
+        end
+
+        def off_contact_begin(block = nil)
+          off(:contact_begin, block)
+        end
+
+        def off_contact_end(block = nil)
+          off(:contact_end, block)
+        end
+
+        def off_contact_hit(block = nil)
+          off(:contact_hit, block)
+        end
+
+        def off_sensor_begin(block = nil)
+          off(:sensor_begin, block)
+        end
+
+        def off_sensor_end(block = nil)
+          off(:sensor_end, block)
+        end
+
         def body
           @shape&.body
         end

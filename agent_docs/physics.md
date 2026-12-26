@@ -166,6 +166,24 @@ aliases if you prefer the `on_` prefix. Callbacks can be registered before or
 after the collider starts, and they are removed when the collider is destroyed.
 Both colliders in a contact receive their own callbacks.
 
+Callbacks are stored on the collider. If a separate script component registers
+a callback and can be destroyed while the collider still exists, unregister it
+in that component's `destroy`:
+
+```ruby
+def start
+  @handle = @collider.contact_hit { |other| on_hit(other) }
+end
+
+def destroy
+  @collider.off_contact_hit(@handle) # pass no block to clear all contact_hit callbacks
+end
+```
+
+Each handler is invoked at most once per event; dispatch stops for a collider
+as soon as it is destroyed, and destroying/resetting physics from inside a
+callback is handled safely.
+
 Raycasts:
 
 ```ruby
