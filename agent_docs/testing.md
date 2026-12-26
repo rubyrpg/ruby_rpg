@@ -7,7 +7,7 @@
 bundle exec rspec spec/engine/components/ui/rect_spec.rb
 
 # Run tests in a directory
-bundle exec rspec spec/engine/physics/
+bundle exec rspec spec/engine/components/
 
 # Full suite (slow)
 bundle exec rspec

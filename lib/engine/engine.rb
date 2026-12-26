@@ -62,7 +62,6 @@ module Engine
       delta_time = @time - @old_time
 
       print_fps(delta_time)
-      Physics::PhysicsResolver.resolve
       GameObject.update_all(delta_time)
 
       @swap_buffers_promise.wait! if @swap_buffers_promise

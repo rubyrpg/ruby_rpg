@@ -83,12 +83,6 @@ require_relative "engine/components/direction_light"
 require_relative "engine/components/spot_light"
 require_relative "engine/components/audio_source"
 
-require_relative "engine/physics/physics_resolver"
-require_relative 'engine/physics/collision'
-require_relative "engine/physics/components/sphere_collider"
-require_relative "engine/physics/components/cube_collider"
-require_relative "engine/physics/components/rigidbody"
-
 # Platform-specific compute shader implementations
 if OS.mac?
   # Metal compute shaders (Mac)
