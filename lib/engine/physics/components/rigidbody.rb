@@ -30,7 +30,12 @@ module Engine
         end
 
         def body
-          @body if @body&.valid?
+          return nil unless @body
+          unless @body.valid?
+            raise "Rigidbody on '#{game_object&.name}' is no longer attached to a valid physics body"
+          end
+
+          @body
         end
 
         def body_type

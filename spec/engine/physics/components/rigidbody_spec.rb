@@ -80,6 +80,29 @@ describe Engine::Physics::Components::Rigidbody do
       expect(game_object).not_to be_nil
     end
 
+    it "applies property changes made before attachment when the body is created" do
+      rigidbody = described_class.create
+      rigidbody.linear_velocity = Vector[1, 2, 3]
+      rigidbody.motion_locks = { linear: [:x], angular: [:y] }
+      rigidbody.bullet = true
+
+      Engine::GameObject.create(components: [rigidbody, Engine::Physics::Components::SphereCollider.create])
+
+      expect(rigidbody.linear_velocity).to be_vector(Vector[1, 2, 3])
+      expect(rigidbody.motion_locks).to eq({ linear: [:x], angular: [:y] })
+      expect(rigidbody.body.bullet?).to eq(true)
+    end
+
+    it "raises when its body has been destroyed instead of silently ignoring changes" do
+      rigidbody = described_class.create
+      game_object = Engine::GameObject.create(components: [rigidbody, Engine::Physics::Components::SphereCollider.create])
+      game_object.destroy!
+
+      expect { rigidbody.body }.to raise_error(RuntimeError, /no longer attached/)
+      expect { rigidbody.motion_locks = { linear: [:x], angular: [] } }.to raise_error(RuntimeError, /no longer attached/)
+      expect { rigidbody.mass }.to raise_error(RuntimeError, /no longer attached/)
+    end
+
     it "proxies property mutations to Box3D" do
       rigidbody = described_class.create
       Engine::GameObject.create(components: [
