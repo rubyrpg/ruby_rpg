@@ -1,0 +1,430 @@
+# frozen_string_literal: true
+
+require "box3d_bindings"
+require_relative "physics/transform"
+
+module Engine
+  module Physics
+    class NestedRigidbodyError < StandardError; end
+
+    ContactBeginEvent = Data.define(:a, :b)
+    ContactEndEvent = Data.define(:a, :b)
+    ContactHitEvent = Data.define(:a, :b, :point, :normal, :approach_speed)
+    SensorBeginEvent = Data.define(:sensor, :visitor)
+    SensorEndEvent = Data.define(:sensor, :visitor)
+    RaycastHit = Data.define(:collider, :shape, :point, :normal, :fraction, :distance)
+
+    Entry = Struct.new(:owner, :body, :rigidbody, :components, :last_position, :last_rotation, keyword_init: true)
+
+    EVENT_TYPES = %i[contact_begin contact_end contact_hit sensor_begin sensor_end].freeze
+    POSITION_TOLERANCE = 1e-5
+    ROTATION_TOLERANCE = 1e-4
+
+    @world = nil
+    @gravity = Vector[0.0, -9.81, 0.0]
+    @sub_steps = 4
+    @entries = {}
+    @shape_owners = {}
+    @listeners = Hash.new { |hash, key| hash[key] = [] }
+
+    class << self
+      def world
+        @world = nil if @world && !@world.valid?
+        @world ||= Box3D::World.new(gravity: Transform.array(@gravity))
+      end
+
+      def gravity
+        @gravity.dup
+      end
+
+      def gravity=(value)
+        @gravity = Transform.vector(value)
+        @world.gravity = Transform.array(@gravity) if @world&.valid?
+      end
+
+      def sub_steps
+        @sub_steps
+      end
+
+      def sub_steps=(value)
+        unless value.is_a?(Integer) && value > 0
+          raise ArgumentError, "sub_steps must be a positive integer, got #{value.inspect}"
+        end
+
+        @sub_steps = value
+      end
+
+      def step(delta_time)
+        raise ArgumentError, "delta_time must be numeric" unless delta_time.is_a?(Numeric)
+        return unless delta_time > 0
+        return unless @world&.valid?
+
+        sync_to_bodies
+        @world.step(delta_time.to_f, @sub_steps)
+        dispatch_events
+        sync_from_bodies
+      end
+
+      def reset!
+        cleanup_world
+        @world = nil
+        @gravity = Vector[0.0, -9.81, 0.0]
+        @sub_steps = 4
+        @entries = {}
+        @shape_owners = {}
+        @listeners = Hash.new { |hash, key| hash[key] = [] }
+      end
+
+      def on(event_type, &block)
+        event_type = normalize_event_type(event_type)
+        raise ArgumentError, "a block is required" unless block
+
+        @listeners[event_type] << block
+        block
+      end
+
+      def off(event_type, block = nil)
+        event_type = normalize_event_type(event_type)
+        if block
+          @listeners[event_type].delete(block)
+        else
+          @listeners.delete(event_type)
+        end
+      end
+
+      EVENT_TYPES.each do |event_type|
+        define_method("on_#{event_type}") do |&block|
+          on(event_type, &block)
+        end
+
+        define_method("off_#{event_type}") do |block = nil|
+          off(event_type, block)
+        end
+      end
+
+      def raycast(origin, direction, max_distance: 100.0, mask_bits: nil, category_bits: nil)
+        unless max_distance.is_a?(Numeric) && max_distance > 0
+          raise ArgumentError, "max_distance must be positive, got #{max_distance.inspect}"
+        end
+
+        direction_vector = Transform.vector(direction)
+        if direction_vector.magnitude <= 0.0
+          raise ArgumentError, "direction must be non-zero"
+        end
+
+        translation = direction_vector.normalize * max_distance
+        cast_ray(origin, translation, mask_bits: mask_bits, category_bits: category_bits)
+      end
+
+      def cast_ray(origin, translation, mask_bits: nil, category_bits: nil)
+        origin_array = Transform.array(origin)
+        translation_vector = Transform.vector(translation)
+        raise ArgumentError, "translation must be non-zero" if translation_vector.magnitude <= 0.0
+
+        return nil unless @world&.valid?
+        return nil unless @entries.any?
+
+        filter = {}
+        filter[:mask_bits] = mask_bits unless mask_bits.nil?
+        filter[:category_bits] = category_bits unless category_bits.nil?
+
+        hit = @world.cast_ray_closest(origin_array, Transform.array(translation_vector), **filter)
+        return nil unless hit
+
+        RaycastHit.new(
+          collider: @shape_owners[hit.shape],
+          shape: hit.shape,
+          point: Transform.vector(hit.point),
+          normal: Transform.vector(hit.normal),
+          fraction: hit.fraction,
+          distance: hit.fraction * translation_vector.magnitude
+        )
+      end
+
+      def register_rigidbody(rigidbody)
+        game_object = rigidbody.game_object
+        validate_nested_rigidbody!(game_object)
+
+        entry = @entries[game_object.object_id] || create_entry(game_object)
+        if entry.rigidbody && entry.rigidbody != rigidbody
+          raise NestedRigidbodyError, "GameObject '#{game_object.name}' already has a Rigidbody"
+        end
+
+        entry.rigidbody ||= rigidbody
+        entry.components << rigidbody unless entry.components.include?(rigidbody)
+        rigidbody._attach_body(entry.body)
+      end
+
+      def register_collider(collider)
+        game_object = collider.game_object
+        if game_object.components.any? { |component| component.is_a?(Components::Rigidbody) }
+          validate_nested_rigidbody!(game_object)
+        end
+
+        owner = body_owner_for(game_object)
+        entry = @entries[owner.object_id] || create_entry(owner)
+        entry.components << collider
+
+        relative_position, relative_rotation = Transform.relative_transform(owner, game_object)
+        shape = collider._create_box3d_shape(entry.body, relative_position, relative_rotation)
+        @shape_owners[shape] = collider
+        collider._attach_shape(shape)
+      end
+
+      def unregister_component(component)
+        entry = @entries.values.find { |candidate| candidate.components.include?(component) }
+        return unless entry
+
+        entry.components.delete(component)
+
+        if component.is_a?(Components::Collider)
+          shape = component._detach_shape
+          if shape
+            @shape_owners.delete(shape)
+            destroy_shape(shape)
+          end
+        end
+
+        destroy_entry(entry) if entry.components.empty?
+      end
+
+      private
+
+      def normalize_event_type(event_type)
+        event_type = event_type.to_sym
+        unless EVENT_TYPES.include?(event_type)
+          raise ArgumentError, "Unknown physics event '#{event_type}'. Expected one of #{EVENT_TYPES.join(', ')}"
+        end
+        event_type
+      end
+
+      def validate_nested_rigidbody!(game_object)
+        ancestor = game_object.parent
+        while ancestor
+          if ancestor.components.any? { |component| component.is_a?(Components::Rigidbody) }
+            raise NestedRigidbodyError,
+                  "GameObject '#{game_object.name}' cannot have a Rigidbody because its ancestor '#{ancestor.name}' already has one"
+          end
+          ancestor = ancestor.parent
+        end
+      end
+
+      def body_owner_for(game_object)
+        current = game_object
+        while current
+          return current if current.components.any? { |component| component.is_a?(Components::Rigidbody) }
+          current = current.parent
+        end
+        game_object
+      end
+
+      def create_entry(owner)
+        position = Transform.world_position(owner)
+        rotation = Transform.world_quaternion(owner)
+        rigidbody = owner.components.find { |component| component.is_a?(Components::Rigidbody) }
+
+        body =
+          if rigidbody
+            world.create_body(**rigidbody._body_options(position: position, rotation: rotation))
+          else
+            world.create_body(type: :static, position: Transform.array(position), rotation: rotation, name: owner.name)
+          end
+
+        entry = Entry.new(
+          owner: owner,
+          body: body,
+          rigidbody: rigidbody,
+          components: [],
+          last_position: position,
+          last_rotation: rotation
+        )
+        @entries[owner.object_id] = entry
+        rigidbody&._attach_body(body)
+        entry
+      end
+
+      def destroy_entry(entry)
+        @entries.delete(entry.owner.object_id)
+        begin
+          entry.body.destroy if entry.body.valid?
+        rescue Box3D::Error
+          nil
+        end
+      end
+
+      def destroy_shape(shape)
+        shape.destroy if shape.valid?
+      rescue Box3D::Error
+        nil
+      end
+
+      def cleanup_world
+        return unless @world&.valid?
+
+        @entries.values.each do |entry|
+          destroy_entry(entry)
+        end
+        @entries = {}
+        @shape_owners = {}
+        @world.destroy
+      rescue Box3D::Error
+        nil
+      end
+
+      def sync_to_bodies
+        @entries.values.each do |entry|
+          body = entry.body
+          next unless body.valid?
+
+          game_object = entry.owner
+          next if game_object.destroyed?
+
+          current_position = Transform.world_position(game_object)
+          current_rotation = Transform.world_quaternion(game_object)
+
+          moved = (current_position - entry.last_position).magnitude > POSITION_TOLERANCE
+          rotated = !Transform.quaternions_equal?(current_rotation, entry.last_rotation, ROTATION_TOLERANCE)
+          next unless moved || rotated
+
+          body.position = Transform.array(current_position) if moved
+          body.rotation = current_rotation if rotated
+          body.awake = true if body.type == :dynamic
+
+          entry.last_position = current_position
+          entry.last_rotation = current_rotation
+        end
+      end
+
+      def sync_from_bodies
+        @entries.values.each do |entry|
+          body = entry.body
+          next unless body.valid?
+
+          game_object = entry.owner
+          next if game_object.destroyed?
+
+          world_position = Transform.vector(body.position)
+          world_rotation = body.rotation
+
+          if game_object.parent
+            parent = game_object.parent
+            local_position = parent.world_to_local_coordinate(world_position)
+            parent_rotation = Transform.world_quaternion(parent)
+            local_rotation = Transform.quat_mul(Transform.quat_conjugate(parent_rotation), world_rotation)
+            engine_rotation = Transform.engine_quaternion_from_box3d(local_rotation)
+          else
+            local_position = world_position
+            engine_rotation = Transform.engine_quaternion_from_box3d(world_rotation)
+          end
+
+          apply_local_transform(game_object, local_position, engine_rotation)
+
+          entry.last_position = world_position
+          entry.last_rotation = world_rotation
+          entry.rigidbody&._sync_runtime_state(body)
+        end
+      end
+
+      def apply_local_transform(game_object, position, rotation)
+        if (position - game_object.pos).magnitude > POSITION_TOLERANCE
+          game_object.pos = position
+        end
+
+        unless Transform.engine_quaternions_equal?(game_object.rotation, rotation, ROTATION_TOLERANCE)
+          game_object.rotation = rotation
+        end
+      end
+
+      def dispatch_events
+        dispatch_contact_events(:contact_begin, @world.contact_begin_events, :on_contact_begin)
+        dispatch_contact_events(:contact_end, @world.contact_end_events, :on_contact_end)
+        dispatch_hit_events
+        dispatch_sensor_events(:sensor_begin, @world.sensor_begin_events, :on_sensor_begin)
+        dispatch_sensor_events(:sensor_end, @world.sensor_end_events, :on_sensor_end)
+      end
+
+      def dispatch_contact_events(type, raw_events, callback)
+        events = raw_events.filter_map do |event|
+          a = @shape_owners[event.shape_a]
+          b = @shape_owners[event.shape_b]
+          next unless a && b
+
+          event_class = type == :contact_begin ? ContactBeginEvent : ContactEndEvent
+          event_class.new(a: a, b: b)
+        end
+
+        events.each do |event|
+          @listeners[type].each { |listener| listener.call(event) }
+          notify_callback(event.a, callback, event.b)
+          notify_callback(event.b, callback, event.a)
+        end
+      end
+
+      def dispatch_hit_events
+        events = @world.contact_hit_events.filter_map do |event|
+          a = @shape_owners[event.shape_a]
+          b = @shape_owners[event.shape_b]
+          next unless a && b
+
+          ContactHitEvent.new(
+            a: a,
+            b: b,
+            point: Transform.vector(event.point),
+            normal: Transform.vector(event.normal),
+            approach_speed: event.approach_speed
+          )
+        end
+
+        events.each do |event|
+          @listeners[:contact_hit].each { |listener| listener.call(event) }
+          kwargs = { point: event.point, normal: event.normal, approach_speed: event.approach_speed }
+          notify_callback(event.a, :on_contact_hit, event.b, **kwargs)
+          notify_callback(event.b, :on_contact_hit, event.a, **kwargs)
+        end
+      end
+
+      def dispatch_sensor_events(type, raw_events, callback)
+        event_class = type == :sensor_begin ? SensorBeginEvent : SensorEndEvent
+        events = raw_events.filter_map do |event|
+          sensor = @shape_owners[event.sensor]
+          visitor = @shape_owners[event.visitor]
+          next unless sensor && visitor
+
+          event_class.new(sensor: sensor, visitor: visitor)
+        end
+
+        events.each do |event|
+          @listeners[type].each { |listener| listener.call(event) }
+          notify_callback(event.sensor, callback, event.visitor)
+          notify_callback(event.visitor, callback, event.sensor)
+        end
+      end
+
+      def notify_callback(collider, callback, *args, **kwargs)
+        return if collider.nil? || collider.destroyed?
+
+        entry = @entries.values.find { |candidate| candidate.components.include?(collider) }
+        components = []
+        components.concat(collider.game_object.components) if collider.game_object
+        components.concat(entry.owner.components) if entry
+
+        components.uniq.each do |component|
+          next if component.destroyed?
+          next unless component.respond_to?(callback)
+
+          if kwargs.empty?
+            component.public_send(callback, *args)
+          else
+            component.public_send(callback, *args, **kwargs)
+          end
+        end
+      end
+    end
+  end
+end
+
+require_relative "physics/components/collider"
+require_relative "physics/components/rigidbody"
+require_relative "physics/components/sphere_collider"
+require_relative "physics/components/cube_collider"
+require_relative "physics/components/capsule_collider"

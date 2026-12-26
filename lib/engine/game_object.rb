@@ -111,6 +111,7 @@ module Engine
       raise "Rotation must be a Quaternion" unless value.is_a?(Quaternion)
 
       @rotation_quaternion = value
+      @rotation = value.to_euler
       @local_version += 1
     end
 

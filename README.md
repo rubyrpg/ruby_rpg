@@ -2,7 +2,7 @@
 
 `ruby_rpg` is an OpenGL based game engine written in Ruby.
 It is designed to be easy to use and easy to extend. 
-It is still in the early stages of development, but it is already capable of rendering both 2D and 3D graphics.
+It is still in the early stages of development, but it is already capable of rendering both 2D and 3D graphics and simulating 3D rigid body physics with [Box3D](https://github.com/erincatto/box3d).
 
 ## Installation
 You can find full instructions on th [wiki](https://github.com/rubyrpg/ruby_rpg/wiki/Installation).

@@ -1,0 +1,93 @@
+# frozen_string_literal: true
+
+module Engine
+  module Physics
+    module Components
+      class Collider < Engine::Component
+        DEFAULT_CATEGORY_BITS = (2**64) - 1
+
+        serialize :center, :density, :friction, :restitution, :rolling_resistance, :sensor,
+                  :contact_events, :sensor_events, :hit_events,
+                  :category_bits, :mask_bits, :group_index
+
+        attr_reader :shape
+
+        def awake
+          @center = Transform.vector(@center || [0, 0, 0])
+          @density = 1000.0 if @density.nil?
+          @friction = 0.6 if @friction.nil?
+          @restitution = 0.0 if @restitution.nil?
+          @rolling_resistance = 0.0 if @rolling_resistance.nil?
+          @sensor = false if @sensor.nil?
+          @contact_events = true if @contact_events.nil?
+          @sensor_events = true if @sensor_events.nil?
+          @hit_events = true if @hit_events.nil?
+          @category_bits = DEFAULT_CATEGORY_BITS if @category_bits.nil?
+          @mask_bits = DEFAULT_CATEGORY_BITS if @mask_bits.nil?
+          @group_index = 0 if @group_index.nil?
+
+          initialize_shape
+          validate_geometry!
+        end
+
+        def start
+          Engine::Physics.register_collider(self)
+        end
+
+        def destroy
+          Engine::Physics.unregister_component(self)
+        end
+
+        def body
+          @shape&.body
+        end
+
+        def _attach_shape(shape)
+          @shape = shape
+        end
+
+        def _detach_shape
+          shape = @shape
+          @shape = nil
+          shape
+        end
+
+        def _create_box3d_shape(body, relative_position, relative_rotation)
+          create_box3d_shape(body, relative_position, relative_rotation)
+        end
+
+        private
+
+        def initialize_shape
+        end
+
+        def validate_geometry!
+        end
+
+        def create_box3d_shape(_body, _relative_position, _relative_rotation)
+          raise NotImplementedError
+        end
+
+        def shape_options
+          {
+            density: @density.to_f,
+            friction: @friction.to_f,
+            restitution: @restitution.to_f,
+            rolling_resistance: @rolling_resistance.to_f,
+            sensor: @sensor,
+            enable_contact_events: @contact_events,
+            enable_sensor_events: @sensor_events,
+            enable_hit_events: @hit_events,
+            category_bits: @category_bits,
+            mask_bits: @mask_bits,
+            group_index: @group_index
+          }
+        end
+
+        def body_local_center(relative_position, relative_rotation)
+          relative_position + Transform.rotate_vector(relative_rotation, @center)
+        end
+      end
+    end
+  end
+end
