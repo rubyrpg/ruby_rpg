@@ -8,7 +8,7 @@ module Engine
 
         private
 
-        def initialize_shape
+        def normalize_geometry
           @radius = 1.0 if @radius.nil?
         end
 

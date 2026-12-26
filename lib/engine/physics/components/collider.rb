@@ -26,7 +26,7 @@ module Engine
           @mask_bits = DEFAULT_CATEGORY_BITS if @mask_bits.nil?
           @group_index = 0 if @group_index.nil?
 
-          initialize_shape
+          normalize_geometry
           validate_geometry!
           @callbacks ||= Hash.new { |hash, key| hash[key] = [] }
         end
@@ -110,7 +110,7 @@ module Engine
 
         private
 
-        def initialize_shape
+        def normalize_geometry
         end
 
         def validate_geometry!

@@ -8,7 +8,7 @@ module Engine
 
         private
 
-        def initialize_shape
+        def normalize_geometry
           @half_extents = TypeConversion.vector(@half_extents || [0.5, 0.5, 0.5])
           @rotation = Engine::Quaternion.new(1, 0, 0, 0) if @rotation.nil?
         end
