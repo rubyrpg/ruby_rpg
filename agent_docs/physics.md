@@ -148,14 +148,23 @@ Engine::Physics.on_contact_hit { |event| puts event.approach_speed }
 Engine::Physics.off(:contact_begin, listener)
 ```
 
-Component callbacks are also supported on colliders (and any component on the
-collider's or owning body's GameObject):
+Register callbacks directly on a collider component:
 
-- `on_contact_begin(other)`
-- `on_contact_end(other)`
-- `on_contact_hit(other, point:, normal:, approach_speed:)`
-- `on_sensor_begin(other)`
-- `on_sensor_end(other)`
+```ruby
+collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
+
+collider.contact_begin { |other| puts "Touched #{other.game_object.name}" }
+collider.contact_end   { |other| puts "Left #{other.game_object.name}" }
+collider.contact_hit   { |other, point:, normal:, approach_speed:| puts approach_speed }
+collider.sensor_begin  { |other| puts "Entered #{other.game_object.name}" }
+collider.sensor_end    { |other| puts "Exited #{other.game_object.name}" }
+```
+
+`other` is the other collider component involved in the event. `on_contact_begin`,
+`on_contact_end`, `on_contact_hit`, `on_sensor_begin` and `on_sensor_end` are
+aliases if you prefer the `on_` prefix. Callbacks can be registered before or
+after the collider starts, and they are removed when the collider is destroyed.
+Both colliders in a contact receive their own callbacks.
 
 Raycasts:
 

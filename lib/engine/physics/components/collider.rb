@@ -28,6 +28,7 @@ module Engine
 
           initialize_shape
           validate_geometry!
+          @callbacks ||= Hash.new { |hash, key| hash[key] = [] }
         end
 
         def start
@@ -38,8 +39,38 @@ module Engine
           Engine::Physics.unregister_component(self)
         end
 
+        def contact_begin(&block)
+          register_callback(:contact_begin, &block)
+        end
+
+        def contact_end(&block)
+          register_callback(:contact_end, &block)
+        end
+
+        def contact_hit(&block)
+          register_callback(:contact_hit, &block)
+        end
+
+        def sensor_begin(&block)
+          register_callback(:sensor_begin, &block)
+        end
+
+        def sensor_end(&block)
+          register_callback(:sensor_end, &block)
+        end
+
+        alias on_contact_begin contact_begin
+        alias on_contact_end contact_end
+        alias on_contact_hit contact_hit
+        alias on_sensor_begin sensor_begin
+        alias on_sensor_end sensor_end
+
         def body
           @shape&.body
+        end
+
+        def _callbacks_for(type)
+          @callbacks ? (@callbacks[type] || []) : []
         end
 
         def _attach_shape(shape)
@@ -86,6 +117,14 @@ module Engine
 
         def body_local_center(relative_position, relative_rotation)
           relative_position + Transform.rotate_vector(relative_rotation, @center)
+        end
+
+        def register_callback(type, &block)
+          raise ArgumentError, "a block is required" unless block
+
+          @callbacks ||= Hash.new { |hash, key| hash[key] = [] }
+          @callbacks[type] << block
+          block
         end
       end
     end

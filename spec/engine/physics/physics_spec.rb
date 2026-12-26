@@ -1,21 +1,5 @@
 # frozen_string_literal: true
 
-class PhysicsSpecListener < Engine::Component
-  attr_reader :callbacks
-
-  def awake
-    @callbacks = []
-  end
-
-  def on_contact_begin(other)
-    @callbacks << [:begin, other]
-  end
-
-  def on_contact_hit(other, point:, normal:, approach_speed:)
-    @callbacks << [:hit, other, point, normal, approach_speed]
-  end
-end
-
 describe Engine::Physics do
   describe "configuration" do
     it "has Box3D SI defaults" do
@@ -151,7 +135,7 @@ describe Engine::Physics do
   end
 
   describe "events" do
-    it "reports contact begin and hit events globally and to component callbacks" do
+    it "reports contact begin and hit events globally and to collider callbacks" do
       received = []
       hits = []
       described_class.on_contact_begin { |event| received << event }
@@ -161,12 +145,20 @@ describe Engine::Physics do
       floor = Engine::GameObject.create(components: [floor_collider])
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       sphere_rigidbody = Engine::Physics::Components::Rigidbody.create
-      listener = PhysicsSpecListener.create
       sphere = Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
         sphere_rigidbody,
-        sphere_collider,
-        listener
+        sphere_collider
       ])
+
+      sphere_callbacks = []
+      floor_callbacks = []
+      sphere_collider.contact_begin { |other| sphere_callbacks << [:begin, other] }
+      sphere_collider.on_contact_hit do |other, point:, normal:, approach_speed:|
+        sphere_callbacks << [:hit, other, point, normal, approach_speed]
+      end
+      floor_collider.on_contact_begin { |other| floor_callbacks << other }
+      # A simple one-argument block should also work for hit events.
+      floor_collider.contact_hit { |other| floor_callbacks << other }
 
       120.times { described_class.step(1.0 / 60.0) }
 
@@ -182,15 +174,16 @@ describe Engine::Physics do
       expect(hit.normal).to be_a(Vector)
       expect(hit.approach_speed).to be > 1.0
 
-      begin_callback = listener.callbacks.find { |callback| callback.first == :begin }
+      begin_callback = sphere_callbacks.find { |callback| callback.first == :begin }
       expect(begin_callback[1]).to eq(floor_collider)
 
-      hit_callback = listener.callbacks.find { |callback| callback.first == :hit }
+      hit_callback = sphere_callbacks.find { |callback| callback.first == :hit }
       expect(hit_callback).not_to be_nil
       expect(hit_callback[1]).to eq(floor_collider)
       expect(hit_callback[2]).to be_a(Vector)
       expect(hit_callback[3]).to be_a(Vector)
       expect(hit_callback[4]).to be > 1.0
+      expect(floor_callbacks).to include(sphere_collider)
     end
 
     it "reports contact end events when shapes separate" do
@@ -201,9 +194,12 @@ describe Engine::Physics do
         Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
       ])
       rigidbody = Engine::Physics::Components::Rigidbody.create
+      sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
+      end_callbacks = []
+      sphere_collider.contact_end { |other| end_callbacks << other }
       sphere = Engine::GameObject.create(pos: Vector[0, 2, 0], components: [
         rigidbody,
-        Engine::Physics::Components::SphereCollider.create(radius: 0.5)
+        sphere_collider
       ])
       begin_count = 0
       described_class.on_contact_begin { |_event| begin_count += 1 }
@@ -216,6 +212,7 @@ describe Engine::Physics do
       5.times { described_class.step(1.0 / 60.0) }
 
       expect(ends).not_to be_empty
+      expect(end_callbacks).not_to be_empty
     end
 
     it "reports sensor begin and end events without blocking motion" do
@@ -228,6 +225,9 @@ describe Engine::Physics do
       sensor = Engine::GameObject.create(components: [sensor_collider])
       rigidbody = Engine::Physics::Components::Rigidbody.create(linear_velocity: Vector[4, 0, 0], gravity_scale: 0.0)
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
+      sensor_callbacks = []
+      sensor_collider.sensor_begin { |other| sensor_callbacks << [:begin, other] }
+      sensor_collider.sensor_end { |other| sensor_callbacks << [:end, other] }
       sphere = Engine::GameObject.create(pos: Vector[-3, 0, 0], components: [rigidbody, sphere_collider])
 
       120.times { described_class.step(1.0 / 60.0) }
@@ -239,6 +239,7 @@ describe Engine::Physics do
       expect(sensor_ends.length).to eq(1)
       expect(sensor_ends.first.sensor).to eq(sensor_collider)
       expect(sensor_ends.first.visitor).to eq(sphere_collider)
+      expect(sensor_callbacks).to eq([[:begin, sphere_collider], [:end, sphere_collider]])
       expect(sphere.pos).to be_vector(Vector[5, 0, 0], tolerance: 0.05)
     end
 

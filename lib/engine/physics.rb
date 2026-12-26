@@ -336,14 +336,14 @@ module Engine
       end
 
       def dispatch_events
-        dispatch_contact_events(:contact_begin, @world.contact_begin_events, :on_contact_begin)
-        dispatch_contact_events(:contact_end, @world.contact_end_events, :on_contact_end)
+        dispatch_contact_events(:contact_begin, @world.contact_begin_events)
+        dispatch_contact_events(:contact_end, @world.contact_end_events)
         dispatch_hit_events
-        dispatch_sensor_events(:sensor_begin, @world.sensor_begin_events, :on_sensor_begin)
-        dispatch_sensor_events(:sensor_end, @world.sensor_end_events, :on_sensor_end)
+        dispatch_sensor_events(:sensor_begin, @world.sensor_begin_events)
+        dispatch_sensor_events(:sensor_end, @world.sensor_end_events)
       end
 
-      def dispatch_contact_events(type, raw_events, callback)
+      def dispatch_contact_events(type, raw_events)
         events = raw_events.filter_map do |event|
           a = @shape_owners[event.shape_a]
           b = @shape_owners[event.shape_b]
@@ -355,8 +355,8 @@ module Engine
 
         events.each do |event|
           @listeners[type].each { |listener| listener.call(event) }
-          notify_callback(event.a, callback, event.b)
-          notify_callback(event.b, callback, event.a)
+          notify_collider_callbacks(event.a, type, event.b)
+          notify_collider_callbacks(event.b, type, event.a)
         end
       end
 
@@ -378,12 +378,12 @@ module Engine
         events.each do |event|
           @listeners[:contact_hit].each { |listener| listener.call(event) }
           kwargs = { point: event.point, normal: event.normal, approach_speed: event.approach_speed }
-          notify_callback(event.a, :on_contact_hit, event.b, **kwargs)
-          notify_callback(event.b, :on_contact_hit, event.a, **kwargs)
+          notify_collider_callbacks(event.a, :contact_hit, event.b, **kwargs)
+          notify_collider_callbacks(event.b, :contact_hit, event.a, **kwargs)
         end
       end
 
-      def dispatch_sensor_events(type, raw_events, callback)
+      def dispatch_sensor_events(type, raw_events)
         event_class = type == :sensor_begin ? SensorBeginEvent : SensorEndEvent
         events = raw_events.filter_map do |event|
           sensor = @shape_owners[event.sensor]
@@ -395,27 +395,19 @@ module Engine
 
         events.each do |event|
           @listeners[type].each { |listener| listener.call(event) }
-          notify_callback(event.sensor, callback, event.visitor)
-          notify_callback(event.visitor, callback, event.sensor)
+          notify_collider_callbacks(event.sensor, type, event.visitor)
+          notify_collider_callbacks(event.visitor, type, event.sensor)
         end
       end
 
-      def notify_callback(collider, callback, *args, **kwargs)
+      def notify_collider_callbacks(collider, type, *args, **kwargs)
         return if collider.nil? || collider.destroyed?
 
-        entry = @entries.values.find { |candidate| candidate.components.include?(collider) }
-        components = []
-        components.concat(collider.game_object.components) if collider.game_object
-        components.concat(entry.owner.components) if entry
-
-        components.uniq.each do |component|
-          next if component.destroyed?
-          next unless component.respond_to?(callback)
-
+        collider._callbacks_for(type).each do |callback|
           if kwargs.empty?
-            component.public_send(callback, *args)
+            callback.call(*args)
           else
-            component.public_send(callback, *args, **kwargs)
+            callback.call(*args, **kwargs)
           end
         end
       end
