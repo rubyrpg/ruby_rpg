@@ -6,7 +6,7 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │                         Engine.start()                          │
 ├─────────────────────────────────────────────────────────────────┤
-│  Game Loop: physics → update components → render → swap buffers │
+│  Game Loop: update components → render → swap buffers           │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │   ┌──────────────┐    ┌──────────────┐    ┌──────────────┐     │
@@ -15,10 +15,10 @@
 │   └──────────────┘    └──────────────┘    └──────────────┘     │
 │          │                                                      │
 │          ▼                                                      │
-│   ┌──────────────┐    ┌──────────────┐    ┌──────────────┐     │
-│   │   Physics    │    │   Material   │───▶│   Shader     │     │
-│   │  (colliders) │    │  (uniforms)  │    │   (GLSL)     │     │
-│   └──────────────┘    └──────────────┘    └──────────────┘     │
+│   ┌──────────────┐    ┌──────────────┐                          │
+│   │   Material   │───▶│   Shader     │                          │
+│   │  (uniforms)  │    │    (GLSL)    │                          │
+│   └──────────────┘    └──────────────┘                          │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -30,7 +30,6 @@ lib/engine/
 ├── components/           # Game components (logic + renderers)
 │   ├── renderers/       # MeshRenderer, SpriteRenderer, FontRenderer
 │   └── ui/              # UI-specific (Rect, Flex, SpriteRenderer)
-├── physics/             # Rigidbody, colliders, PhysicsResolver
 ├── rendering/           # RenderPipeline, shadow maps, post-processing
 ├── shaders/             # GLSL vertex/fragment shaders
 ├── metal/               # macOS Metal compute shaders

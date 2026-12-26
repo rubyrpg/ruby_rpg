@@ -16,7 +16,6 @@ bundle exec ruby samples/asteroids/asteroids.rb  # Run a sample
 ```
 lib/engine/          # Core engine code
 ├── components/      # Components + renderers
-├── physics/         # Rigidbody, colliders
 ├── rendering/       # RenderPipeline, post-processing
 ├── shaders/         # GLSL shaders
 └── serialization/   # Scene save/load
