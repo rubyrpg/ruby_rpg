@@ -75,7 +75,7 @@ module Engine
         @listeners = Hash.new { |hash, key| hash[key] = [] }
       end
 
-      def on(event_type, &block)
+      def subscribe(event_type, &block)
         event_type = normalize_event_type(event_type)
         raise ArgumentError, "a block is required" unless block
 
@@ -83,7 +83,7 @@ module Engine
         block
       end
 
-      def off(event_type, block = nil)
+      def unsubscribe(event_type, block = nil)
         event_type = normalize_event_type(event_type)
         if block
           @listeners[event_type].delete(block)
@@ -93,12 +93,12 @@ module Engine
       end
 
       EVENT_TYPES.each do |event_type|
-        define_method("on_#{event_type}") do |&block|
-          on(event_type, &block)
+        define_method("subscribe_#{event_type}") do |&block|
+          subscribe(event_type, &block)
         end
 
-        define_method("off_#{event_type}") do |block = nil|
-          off(event_type, block)
+        define_method("unsubscribe_#{event_type}") do |block = nil|
+          unsubscribe(event_type, block)
         end
       end
 

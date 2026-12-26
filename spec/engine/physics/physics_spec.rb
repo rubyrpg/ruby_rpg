@@ -138,8 +138,8 @@ describe Engine::Physics do
     it "reports contact begin and hit events globally and to collider callbacks" do
       received = []
       hits = []
-      described_class.on_contact_begin { |event| received << event }
-      described_class.on_contact_hit { |event| hits << event }
+      described_class.subscribe_contact_begin { |event| received << event }
+      described_class.subscribe_contact_hit { |event| hits << event }
 
       floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
       floor = Engine::GameObject.create(components: [floor_collider])
@@ -152,13 +152,13 @@ describe Engine::Physics do
 
       sphere_callbacks = []
       floor_callbacks = []
-      sphere_collider.contact_begin { |other| sphere_callbacks << [:begin, other] }
-      sphere_collider.on_contact_hit do |other, point:, normal:, approach_speed:|
+      sphere_collider.subscribe_contact_begin { |other| sphere_callbacks << [:begin, other] }
+      sphere_collider.subscribe_contact_hit do |other, point:, normal:, approach_speed:|
         sphere_callbacks << [:hit, other, point, normal, approach_speed]
       end
-      floor_collider.on_contact_begin { |other| floor_callbacks << other }
+      floor_collider.subscribe_contact_begin { |other| floor_callbacks << other }
       # A simple one-argument block should also work for hit events.
-      floor_collider.contact_hit { |other| floor_callbacks << other }
+      floor_collider.subscribe_contact_hit { |other| floor_callbacks << other }
 
       120.times { described_class.step(1.0 / 60.0) }
 
@@ -188,7 +188,7 @@ describe Engine::Physics do
 
     it "reports contact end events when shapes separate" do
       ends = []
-      described_class.on_contact_end { |event| ends << event }
+      described_class.subscribe_contact_end { |event| ends << event }
 
       Engine::GameObject.create(components: [
         Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
@@ -196,13 +196,13 @@ describe Engine::Physics do
       rigidbody = Engine::Physics::Components::Rigidbody.create
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       end_callbacks = []
-      sphere_collider.contact_end { |other| end_callbacks << other }
+      sphere_collider.subscribe_contact_end { |other| end_callbacks << other }
       sphere = Engine::GameObject.create(pos: Vector[0, 2, 0], components: [
         rigidbody,
         sphere_collider
       ])
       begin_count = 0
-      described_class.on_contact_begin { |_event| begin_count += 1 }
+      described_class.subscribe_contact_begin { |_event| begin_count += 1 }
 
       120.times { described_class.step(1.0 / 60.0) }
       expect(begin_count).to be > 0
@@ -218,16 +218,16 @@ describe Engine::Physics do
     it "reports sensor begin and end events without blocking motion" do
       sensor_begins = []
       sensor_ends = []
-      described_class.on_sensor_begin { |event| sensor_begins << event }
-      described_class.on_sensor_end { |event| sensor_ends << event }
+      described_class.subscribe_sensor_begin { |event| sensor_begins << event }
+      described_class.subscribe_sensor_end { |event| sensor_ends << event }
 
       sensor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[1, 1, 1], sensor: true)
       sensor = Engine::GameObject.create(components: [sensor_collider])
       rigidbody = Engine::Physics::Components::Rigidbody.create(linear_velocity: Vector[4, 0, 0], gravity_scale: 0.0)
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       sensor_callbacks = []
-      sensor_collider.sensor_begin { |other| sensor_callbacks << [:begin, other] }
-      sensor_collider.sensor_end { |other| sensor_callbacks << [:end, other] }
+      sensor_collider.subscribe_sensor_begin { |other| sensor_callbacks << [:begin, other] }
+      sensor_collider.subscribe_sensor_end { |other| sensor_callbacks << [:end, other] }
       sphere = Engine::GameObject.create(pos: Vector[-3, 0, 0], components: [rigidbody, sphere_collider])
 
       120.times { described_class.step(1.0 / 60.0) }
@@ -245,7 +245,7 @@ describe Engine::Physics do
 
     it "does not emit events for colliders that disable them" do
       events = []
-      described_class.on_contact_begin { |event| events << event }
+      described_class.subscribe_contact_begin { |event| events << event }
 
       floor = Engine::GameObject.create(components: [
         Engine::Physics::Components::CubeCollider.create(
@@ -274,11 +274,11 @@ describe Engine::Physics do
 
       first_called = false
       second_called = false
-      sphere_collider.contact_begin do
+      sphere_collider.subscribe_contact_begin do
         first_called = true
         sphere.destroy!
       end
-      sphere_collider.contact_begin { second_called = true }
+      sphere_collider.subscribe_contact_begin { second_called = true }
 
       expect { 120.times { described_class.step(1.0 / 60.0) } }.not_to raise_error
       expect(first_called).to be(true)
@@ -295,7 +295,7 @@ describe Engine::Physics do
       ])
 
       resets = 0
-      sphere_collider.contact_begin do
+      sphere_collider.subscribe_contact_begin do
         resets += 1
         described_class.reset!
       end
@@ -314,8 +314,8 @@ describe Engine::Physics do
       ])
 
       called = false
-      handler = sphere_collider.contact_begin { called = true }
-      sphere_collider.off_contact_begin(handler)
+      handler = sphere_collider.subscribe_contact_begin { called = true }
+      sphere_collider.unsubscribe_contact_begin(handler)
 
       120.times { described_class.step(1.0 / 60.0) }
 
@@ -325,8 +325,8 @@ describe Engine::Physics do
     it "supports unsubscribing listeners" do
       calls = 0
       listener = proc { calls += 1 }
-      described_class.on(:contact_begin, &listener)
-      described_class.off(:contact_begin, listener)
+      described_class.subscribe(:contact_begin, &listener)
+      described_class.unsubscribe(:contact_begin, listener)
 
       Engine::GameObject.create(components: [Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])])
       Engine::GameObject.create(pos: Vector[0, 3, 0], components: [

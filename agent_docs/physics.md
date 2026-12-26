@@ -143,40 +143,45 @@ Engine::GameObject.create(
 See the wiki/events section or subscribe globally:
 
 ```ruby
-Engine::Physics.on(:contact_begin) { |event| puts "#{event.a} hit #{event.b}" }
-Engine::Physics.on_contact_hit { |event| puts event.approach_speed }
-Engine::Physics.off(:contact_begin, listener)
+listener = Engine::Physics.subscribe(:contact_begin) { |event| puts "#{event.a} hit #{event.b}" }
+Engine::Physics.subscribe_contact_hit { |event| puts event.approach_speed }
+Engine::Physics.unsubscribe(:contact_begin, listener)
+
+# Convenience aliases
+Engine::Physics.subscribe_contact_begin { |event| ... }
+Engine::Physics.unsubscribe_contact_begin(handler) # pass no handler to clear all for that event
 ```
 
-Register callbacks directly on a collider component:
+Subscribe callbacks directly on a collider component:
 
 ```ruby
 collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
 
-collider.contact_begin { |other| puts "Touched #{other.game_object.name}" }
-collider.contact_end   { |other| puts "Left #{other.game_object.name}" }
-collider.contact_hit   { |other, point:, normal:, approach_speed:| puts approach_speed }
-collider.sensor_begin  { |other| puts "Entered #{other.game_object.name}" }
-collider.sensor_end    { |other| puts "Exited #{other.game_object.name}" }
+collider.subscribe_contact_begin { |other| puts "Touched #{other.game_object.name}" }
+collider.subscribe_contact_end   { |other| puts "Left #{other.game_object.name}" }
+collider.subscribe_contact_hit   { |other, point:, normal:, approach_speed:| puts approach_speed }
+collider.subscribe_sensor_begin  { |other| puts "Entered #{other.game_object.name}" }
+collider.subscribe_sensor_end    { |other| puts "Exited #{other.game_object.name}" }
 ```
 
-`other` is the other collider component involved in the event. `on_contact_begin`,
-`on_contact_end`, `on_contact_hit`, `on_sensor_begin` and `on_sensor_end` are
-aliases if you prefer the `on_` prefix. Callbacks can be registered before or
-after the collider starts, and they are removed when the collider is destroyed.
-Both colliders in a contact receive their own callbacks.
+`other` is the other collider component involved in the event. Each
+`subscribe_*` method returns the block; pass it to the matching
+`unsubscribe_*` method to remove just that handler, or call `unsubscribe_*`
+without arguments to clear all handlers for that event. Callbacks can be
+registered before or after the collider starts, and they are removed when the
+collider is destroyed. Both colliders in a contact receive their own callbacks.
 
 Callbacks are stored on the collider. If a separate script component registers
-a callback and can be destroyed while the collider still exists, unregister it
+a callback and can be destroyed while the collider still exists, unsubscribe it
 in that component's `destroy`:
 
 ```ruby
 def start
-  @handle = @collider.contact_hit { |other| on_hit(other) }
+  @handle = @collider.subscribe_contact_hit { |other| on_hit(other) }
 end
 
 def destroy
-  @collider.off_contact_hit(@handle) # pass no block to clear all contact_hit callbacks
+  @collider.unsubscribe_contact_hit(@handle) # pass no block to clear all contact_hit callbacks
 end
 ```
 

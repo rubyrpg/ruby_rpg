@@ -39,57 +39,51 @@ module Engine
           Engine::Physics.unregister_component(self)
         end
 
-        def contact_begin(&block)
+        def subscribe_contact_begin(&block)
           register_callback(:contact_begin, &block)
         end
 
-        def contact_end(&block)
+        def subscribe_contact_end(&block)
           register_callback(:contact_end, &block)
         end
 
-        def contact_hit(&block)
+        def subscribe_contact_hit(&block)
           register_callback(:contact_hit, &block)
         end
 
-        def sensor_begin(&block)
+        def subscribe_sensor_begin(&block)
           register_callback(:sensor_begin, &block)
         end
 
-        def sensor_end(&block)
+        def subscribe_sensor_end(&block)
           register_callback(:sensor_end, &block)
         end
 
-        alias on_contact_begin contact_begin
-        alias on_contact_end contact_end
-        alias on_contact_hit contact_hit
-        alias on_sensor_begin sensor_begin
-        alias on_sensor_end sensor_end
-
-        def off(event_type, block = nil)
+        def unsubscribe(event_type, block = nil)
           callbacks = @callbacks && @callbacks[event_type]
           return unless callbacks
 
           block ? callbacks.delete(block) : callbacks.clear
         end
 
-        def off_contact_begin(block = nil)
-          off(:contact_begin, block)
+        def unsubscribe_contact_begin(block = nil)
+          unsubscribe(:contact_begin, block)
         end
 
-        def off_contact_end(block = nil)
-          off(:contact_end, block)
+        def unsubscribe_contact_end(block = nil)
+          unsubscribe(:contact_end, block)
         end
 
-        def off_contact_hit(block = nil)
-          off(:contact_hit, block)
+        def unsubscribe_contact_hit(block = nil)
+          unsubscribe(:contact_hit, block)
         end
 
-        def off_sensor_begin(block = nil)
-          off(:sensor_begin, block)
+        def unsubscribe_sensor_begin(block = nil)
+          unsubscribe(:sensor_begin, block)
         end
 
-        def off_sensor_end(block = nil)
-          off(:sensor_end, block)
+        def unsubscribe_sensor_end(block = nil)
+          unsubscribe(:sensor_end, block)
         end
 
         def body
