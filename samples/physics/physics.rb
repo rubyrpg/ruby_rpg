@@ -5,6 +5,7 @@ require_relative "../../lib/ruby_rpg"
 # Demonstrates the Box3D-backed physics engine:
 # - static floor collider
 # - dynamic rigidbodies with sphere and cube colliders
+# - a 20-piece heap to exercise contacts, stacking and sleeping
 # - compound colliders: child colliders attached to a parent Rigidbody
 Engine.start(debug_key: Engine::Input::KEY_BACKSPACE, fullscreen_key: Engine::Input::KEY_F) do
   Engine::Physics.gravity = Vector[0, -9.81, 0]
@@ -83,6 +84,48 @@ Engine.start(debug_key: Engine::Input::KEY_BACKSPACE, fullscreen_key: Engine::In
       )
     ]
   )
+
+  # Heap of 20 mixed dynamic bodies dropped onto the floor to exercise
+  # contacts, stacking, rotation and sleeping.
+  20.times do |index|
+    layer = index / 4
+    slot = index % 4
+    x = ((slot % 2) * 2 - 1) * 0.65
+    z = ((slot / 2) * 2 - 1) * 0.65
+    y = 3.0 + layer * 1.15
+    position = Vector[x, y, z]
+
+    if index.even?
+      Engine::StandardObjects::Sphere.create(
+        pos: position,
+        scale: Vector[0.6, 0.6, 0.6],
+        components: [
+          Engine::Physics::Components::Rigidbody.create,
+          Engine::Physics::Components::SphereCollider.create(
+            radius: 0.3,
+            density: 1.0,
+            friction: 0.5,
+            restitution: 0.35
+          )
+        ]
+      )
+    else
+      Engine::StandardObjects::Cube.create(
+        pos: position,
+        rotation: Vector[(index * 17) % 360, (index * 29) % 360, (index * 43) % 360],
+        scale: Vector[0.6, 0.6, 0.6],
+        components: [
+          Engine::Physics::Components::Rigidbody.create,
+          Engine::Physics::Components::CubeCollider.create(
+            half_extents: Vector[0.3, 0.3, 0.3],
+            density: 1.0,
+            friction: 0.5,
+            restitution: 0.25
+          )
+        ]
+      )
+    end
+  end
 
   # Compound collider: one Rigidbody on the parent, child colliders are shapes
   # on the same Box3D body at their local offsets.
