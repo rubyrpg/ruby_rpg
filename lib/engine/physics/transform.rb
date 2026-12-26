@@ -31,14 +31,6 @@ module Engine
         quaternion.to_xyzw
       end
 
-      def world_position(game_object)
-        vector(game_object.world_pos)
-      end
-
-      def world_quaternion(game_object)
-        engine_quaternion_to_physics(game_object.world_rotation)
-      end
-
       # Converts an engine rotation quaternion into the physics-space rotation
       # that produces the same world orientation.
       def engine_quaternion_to_physics(engine_quaternion)
@@ -53,10 +45,10 @@ module Engine
 
       # Returns the world position/rotation of +game_object+ relative to +owner+.
       def relative_transform(owner, game_object)
-        owner_position = world_position(owner)
-        owner_rotation = world_quaternion(owner)
-        child_position = world_position(game_object)
-        child_rotation = world_quaternion(game_object)
+        owner_position = owner.world_pos
+        owner_rotation = engine_quaternion_to_physics(owner.world_rotation)
+        child_position = game_object.world_pos
+        child_rotation = engine_quaternion_to_physics(game_object.world_rotation)
 
         inverse_owner_rotation = owner_rotation.conjugate
         offset = inverse_owner_rotation.rotate(child_position - owner_position)

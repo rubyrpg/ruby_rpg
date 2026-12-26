@@ -219,8 +219,8 @@ module Engine
       end
 
       def create_entry(owner)
-        position = Transform.world_position(owner)
-        rotation = Transform.world_quaternion(owner)
+        position = owner.world_pos
+        rotation = Transform.engine_quaternion_to_physics(owner.world_rotation)
         rigidbody = owner.components.find { |component| component.is_a?(Components::Rigidbody) }
 
         body =
@@ -284,8 +284,8 @@ module Engine
           game_object = entry.owner
           next if game_object.destroyed?
 
-          current_position = Transform.world_position(game_object)
-          current_rotation = Transform.world_quaternion(game_object)
+          current_position = game_object.world_pos
+          current_rotation = Transform.engine_quaternion_to_physics(game_object.world_rotation)
 
           moved = (current_position - entry.last_position).magnitude > POSITION_TOLERANCE
           rotated = !current_rotation.same_rotation?(entry.last_rotation)
@@ -314,7 +314,7 @@ module Engine
           if game_object.parent
             parent = game_object.parent
             local_position = parent.world_to_local_coordinate(world_position)
-            parent_rotation = Transform.world_quaternion(parent)
+            parent_rotation = Transform.engine_quaternion_to_physics(parent.world_rotation)
             local_rotation = parent_rotation.conjugate * world_rotation
             engine_rotation = Transform.physics_quaternion_to_engine(local_rotation)
           else
