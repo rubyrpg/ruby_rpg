@@ -114,6 +114,37 @@ describe Engine::GameObject do
     end
   end
 
+  describe "#world_rotation" do
+    it "returns the local rotation when there is no parent" do
+      rotation = Engine::Quaternion.from_euler(Vector[10, 20, 30])
+      object = Engine::GameObject.create(rotation: rotation)
+
+      expect(object.world_rotation.same_rotation?(rotation, 1e-5)).to be(true)
+    end
+
+    it "composes the local rotation with the parent's world rotation" do
+      parent = Engine::GameObject.create(rotation: Vector[30, 45, 60])
+      child = Engine::GameObject.create(rotation: Vector[10, 20, 30], parent: parent)
+
+      expect(
+        child.world_rotation.same_rotation?(child.rotation * parent.rotation, 1e-5)
+      ).to be(true)
+    end
+
+    it "updates when the parent rotates" do
+      parent = Engine::GameObject.create
+      child = Engine::GameObject.create(rotation: Vector[10, 0, 0], parent: parent)
+
+      initial = child.world_rotation
+      parent.rotation = Engine::Quaternion.from_euler(Vector[0, 90, 0])
+
+      expect(child.world_rotation.same_rotation?(initial, 1e-5)).to be(false)
+      expect(
+        child.world_rotation.same_rotation?(child.rotation * parent.rotation, 1e-5)
+      ).to be(true)
+    end
+  end
+
   describe "#local_to_world_coordinate" do
     it "converts local coordinates to world coordinates when the object is at 0,0" do
       object = Engine::GameObject.create(pos: Vector[0.0, 0.0])

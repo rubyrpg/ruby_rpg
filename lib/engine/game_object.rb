@@ -151,6 +151,11 @@ module Engine
       @cached_world_pos ||= Vector[m[3, 0], m[3, 1], m[3, 2]]
     end
 
+    def world_rotation
+      model_matrix
+      @cached_world_rotation ||= parent ? rotation * parent.world_rotation : rotation
+    end
+
     def local_to_world_coordinate(local)
       local_x4 = Matrix[[local[0], local[1], local[2], 1.0]]
       world = local_x4 * model_matrix
@@ -183,6 +188,7 @@ module Engine
 
       # Invalidate derived caches
       @cached_world_pos = nil
+      @cached_world_rotation = nil
       @cached_right = nil
       @cached_up = nil
       @cached_forward = nil
