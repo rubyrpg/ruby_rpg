@@ -20,7 +20,7 @@ module Engine
 
         def create_box3d_shape(body, relative_position, relative_rotation)
           center = body_local_center(relative_position, relative_rotation)
-          body.create_sphere_shape(radius: @radius.to_f, center: Transform.box3d_vector(center), **shape_options)
+          body.create_sphere_shape(radius: @radius.to_f, center: TypeConversion.box3d_vector(center), **shape_options)
         end
       end
     end

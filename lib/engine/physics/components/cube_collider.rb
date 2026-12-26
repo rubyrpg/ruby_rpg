@@ -9,7 +9,7 @@ module Engine
         private
 
         def initialize_shape
-          @half_extents = Transform.vector(@half_extents || [0.5, 0.5, 0.5])
+          @half_extents = TypeConversion.vector(@half_extents || [0.5, 0.5, 0.5])
           @rotation = Engine::Quaternion.new(1, 0, 0, 0) if @rotation.nil?
         end
 
@@ -21,12 +21,12 @@ module Engine
 
         def create_box3d_shape(body, relative_position, relative_rotation)
           center = body_local_center(relative_position, relative_rotation)
-          local_quaternion = Transform.engine_quaternion_to_physics(@rotation)
+          local_quaternion = TypeConversion.engine_quaternion_to_physics(@rotation)
           rotation = relative_rotation * local_quaternion
           body.create_box_shape(
-            half_extents: Transform.box3d_vector(@half_extents),
-            center: Transform.box3d_vector(center),
-            rotation: Transform.box3d_quaternion(rotation),
+            half_extents: TypeConversion.box3d_vector(@half_extents),
+            center: TypeConversion.box3d_vector(center),
+            rotation: TypeConversion.box3d_quaternion(rotation),
             **shape_options
           )
         end

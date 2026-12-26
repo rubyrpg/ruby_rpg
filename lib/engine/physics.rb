@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "box3d_bindings"
-require_relative "physics/transform"
+require_relative "physics/type_conversion"
 
 module Engine
   module Physics
@@ -30,7 +30,7 @@ module Engine
     class << self
       def world
         @world = nil if @world && !@world.valid?
-        @world ||= Box3D::World.new(gravity: Transform.box3d_vector(@gravity))
+        @world ||= Box3D::World.new(gravity: TypeConversion.box3d_vector(@gravity))
       end
 
       def gravity
@@ -38,8 +38,8 @@ module Engine
       end
 
       def gravity=(value)
-        @gravity = Transform.vector(value)
-        @world.gravity = Transform.box3d_vector(@gravity) if @world&.valid?
+        @gravity = TypeConversion.vector(value)
+        @world.gravity = TypeConversion.box3d_vector(@gravity) if @world&.valid?
       end
 
       def sub_steps
@@ -107,7 +107,7 @@ module Engine
           raise ArgumentError, "max_distance must be positive, got #{max_distance.inspect}"
         end
 
-        direction_vector = Transform.vector(direction)
+        direction_vector = TypeConversion.vector(direction)
         if direction_vector.magnitude <= 0.0
           raise ArgumentError, "direction must be non-zero"
         end
@@ -117,8 +117,8 @@ module Engine
       end
 
       def cast_ray(origin, translation, mask_bits: nil, category_bits: nil)
-        origin_array = Transform.box3d_vector(origin)
-        translation_vector = Transform.vector(translation)
+        origin_array = TypeConversion.box3d_vector(origin)
+        translation_vector = TypeConversion.vector(translation)
         raise ArgumentError, "translation must be non-zero" if translation_vector.magnitude <= 0.0
 
         return nil unless @world&.valid?
@@ -128,14 +128,14 @@ module Engine
         filter[:mask_bits] = mask_bits unless mask_bits.nil?
         filter[:category_bits] = category_bits unless category_bits.nil?
 
-        hit = @world.cast_ray_closest(origin_array, Transform.box3d_vector(translation_vector), **filter)
+        hit = @world.cast_ray_closest(origin_array, TypeConversion.box3d_vector(translation_vector), **filter)
         return nil unless hit
 
         RaycastHit.new(
           collider: @shape_owners[hit.shape],
           shape: hit.shape,
-          point: Transform.vector(hit.point),
-          normal: Transform.vector(hit.normal),
+          point: TypeConversion.vector(hit.point),
+          normal: TypeConversion.vector(hit.normal),
           fraction: hit.fraction,
           distance: hit.fraction * translation_vector.magnitude
         )
@@ -165,7 +165,15 @@ module Engine
         entry = @entries[owner.object_id] || create_entry(owner)
         entry.components << collider
 
-        relative_position, relative_rotation = Transform.relative_transform(owner, game_object)
+        owner_position = owner.world_pos
+        owner_rotation = TypeConversion.engine_quaternion_to_physics(owner.world_rotation)
+        collider_position = game_object.world_pos
+        collider_rotation = TypeConversion.engine_quaternion_to_physics(game_object.world_rotation)
+
+        inverse_owner_rotation = owner_rotation.conjugate
+        relative_position = inverse_owner_rotation.rotate(collider_position - owner_position)
+        relative_rotation = inverse_owner_rotation * collider_rotation
+
         shape = collider._create_box3d_shape(entry.body, relative_position, relative_rotation)
         @shape_owners[shape] = collider
         collider._attach_shape(shape)
@@ -220,7 +228,7 @@ module Engine
 
       def create_entry(owner)
         position = owner.world_pos
-        rotation = Transform.engine_quaternion_to_physics(owner.world_rotation)
+        rotation = TypeConversion.engine_quaternion_to_physics(owner.world_rotation)
         rigidbody = owner.components.find { |component| component.is_a?(Components::Rigidbody) }
 
         body =
@@ -229,8 +237,8 @@ module Engine
           else
             world.create_body(
               type: :static,
-              position: Transform.box3d_vector(position),
-              rotation: Transform.box3d_quaternion(rotation),
+              position: TypeConversion.box3d_vector(position),
+              rotation: TypeConversion.box3d_quaternion(rotation),
               name: owner.name
             )
           end
@@ -285,14 +293,14 @@ module Engine
           next if game_object.destroyed?
 
           current_position = game_object.world_pos
-          current_rotation = Transform.engine_quaternion_to_physics(game_object.world_rotation)
+          current_rotation = TypeConversion.engine_quaternion_to_physics(game_object.world_rotation)
 
           moved = (current_position - entry.last_position).magnitude > POSITION_TOLERANCE
           rotated = !current_rotation.same_rotation?(entry.last_rotation)
           next unless moved || rotated
 
-          body.position = Transform.box3d_vector(current_position) if moved
-          body.rotation = Transform.box3d_quaternion(current_rotation) if rotated
+          body.position = TypeConversion.box3d_vector(current_position) if moved
+          body.rotation = TypeConversion.box3d_quaternion(current_rotation) if rotated
           body.awake = true if body.type == :dynamic
 
           entry.last_position = current_position
@@ -308,18 +316,18 @@ module Engine
           game_object = entry.owner
           next if game_object.destroyed?
 
-          world_position = Transform.vector(body.position)
-          world_rotation = Transform.quaternion(body.rotation)
+          world_position = TypeConversion.vector(body.position)
+          world_rotation = TypeConversion.quaternion(body.rotation)
 
           if game_object.parent
             parent = game_object.parent
             local_position = parent.world_to_local_coordinate(world_position)
-            parent_rotation = Transform.engine_quaternion_to_physics(parent.world_rotation)
+            parent_rotation = TypeConversion.engine_quaternion_to_physics(parent.world_rotation)
             local_rotation = parent_rotation.conjugate * world_rotation
-            engine_rotation = Transform.physics_quaternion_to_engine(local_rotation)
+            engine_rotation = TypeConversion.physics_quaternion_to_engine(local_rotation)
           else
             local_position = world_position
-            engine_rotation = Transform.physics_quaternion_to_engine(world_rotation)
+            engine_rotation = TypeConversion.physics_quaternion_to_engine(world_rotation)
           end
 
           apply_local_transform(game_object, local_position, engine_rotation)
@@ -380,8 +388,8 @@ module Engine
           ContactHitEvent.new(
             a: a,
             b: b,
-            point: Transform.vector(event.point),
-            normal: Transform.vector(event.normal),
+            point: TypeConversion.vector(event.point),
+            normal: TypeConversion.vector(event.normal),
             approach_speed: event.approach_speed
           )
         end

@@ -13,7 +13,7 @@ it automatically in the game loop before component updates.
 Key files:
 
 - `lib/engine/physics.rb` - world lifecycle, stepping, events and raycasts
-- `lib/engine/physics/transform.rb` - transform and quaternion conversion
+- `lib/engine/physics/type_conversion.rb` - engine/Box3D type and rotation convention conversion
 - `lib/engine/physics/components/` - `Rigidbody`, `SphereCollider`, `CubeCollider`, `CapsuleCollider`
 - `samples/physics/physics.rb` - runnable example
 

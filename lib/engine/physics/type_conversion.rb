@@ -2,7 +2,7 @@
 
 module Engine
   module Physics
-    module Transform
+    module TypeConversion
       module_function
 
       def vector(value)
@@ -41,20 +41,6 @@ module Engine
       # suitable for assigning to GameObject#rotation.
       def physics_quaternion_to_engine(physics_quaternion)
         physics_quaternion.conjugate
-      end
-
-      # Returns the world position/rotation of +game_object+ relative to +owner+.
-      def relative_transform(owner, game_object)
-        owner_position = owner.world_pos
-        owner_rotation = engine_quaternion_to_physics(owner.world_rotation)
-        child_position = game_object.world_pos
-        child_rotation = engine_quaternion_to_physics(game_object.world_rotation)
-
-        inverse_owner_rotation = owner_rotation.conjugate
-        offset = inverse_owner_rotation.rotate(child_position - owner_position)
-        rotation = inverse_owner_rotation * child_rotation
-
-        [offset, rotation]
       end
     end
   end
