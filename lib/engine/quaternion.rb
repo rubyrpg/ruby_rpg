@@ -230,5 +230,113 @@ module Engine
       axis = Vector[@x / s, @y / s, @z / s]
       [angle * 180 / Math::PI, axis]
     end
+
+    def self.from_xyzw(x, y, z, w)
+      new(w, x, y, z)
+    end
+
+    def to_xyzw
+      [@x, @y, @z, @w]
+    end
+
+    def conjugate
+      Quaternion.new(@w, -@x, -@y, -@z)
+    end
+
+    def magnitude
+      Math.sqrt(@w * @w + @x * @x + @y * @y + @z * @z)
+    end
+
+    def normalize
+      length = magnitude
+      raise ArgumentError, "Quaternion cannot be zero" if length <= 0.0
+
+      Quaternion.new(@w / length, @x / length, @y / length, @z / length)
+    end
+
+    def rotate(vector)
+      vx = vector[0]
+      vy = vector[1]
+      vz = vector[2]
+      tx = 2.0 * (@y * vz - @z * vy)
+      ty = 2.0 * (@z * vx - @x * vz)
+      tz = 2.0 * (@x * vy - @y * vx)
+
+      Vector[
+        vx + @w * tx + (@y * tz - @z * ty),
+        vy + @w * ty + (@z * tx - @x * tz),
+        vz + @w * tz + (@x * ty - @y * tx)
+      ]
+    end
+    alias rotate_vector rotate
+
+    def same_rotation?(other, tolerance = 1e-4)
+      dot = @w * other.w + @x * other.x + @y * other.y + @z * other.z
+      (1.0 - dot.abs).abs <= tolerance
+    end
+
+    def basis
+      quaternion = normalize
+      x = quaternion.x
+      y = quaternion.y
+      z = quaternion.z
+      w = quaternion.w
+      xx = x * x
+      yy = y * y
+      zz = z * z
+      xy = x * y
+      xz = x * z
+      yz = y * z
+      wx = w * x
+      wy = w * y
+      wz = w * z
+
+      [
+        Vector[1.0 - 2.0 * (yy + zz), 2.0 * (xy + wz), 2.0 * (xz - wy)],
+        Vector[2.0 * (xy - wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz + wx)],
+        Vector[2.0 * (xz + wy), 2.0 * (yz - wx), 1.0 - 2.0 * (xx + yy)]
+      ]
+    end
+
+    def self.from_basis(x_axis, y_axis, z_axis)
+      m00 = x_axis[0]
+      m10 = x_axis[1]
+      m20 = x_axis[2]
+      m01 = y_axis[0]
+      m11 = y_axis[1]
+      m21 = y_axis[2]
+      m02 = z_axis[0]
+      m12 = z_axis[1]
+      m22 = z_axis[2]
+
+      trace = m00 + m11 + m22
+      if trace > 0.0
+        s = Math.sqrt(trace + 1.0) * 2.0
+        w = 0.25 * s
+        x = (m21 - m12) / s
+        y = (m02 - m20) / s
+        z = (m10 - m01) / s
+      elsif m00 > m11 && m00 > m22
+        s = Math.sqrt(1.0 + m00 - m11 - m22) * 2.0
+        w = (m21 - m12) / s
+        x = 0.25 * s
+        y = (m01 + m10) / s
+        z = (m02 + m20) / s
+      elsif m11 > m22
+        s = Math.sqrt(1.0 + m11 - m00 - m22) * 2.0
+        w = (m02 - m20) / s
+        x = (m01 + m10) / s
+        y = 0.25 * s
+        z = (m12 + m21) / s
+      else
+        s = Math.sqrt(1.0 + m22 - m00 - m11) * 2.0
+        w = (m10 - m01) / s
+        x = (m02 + m20) / s
+        y = (m12 + m21) / s
+        z = 0.25 * s
+      end
+
+      from_xyzw(x, y, z, w).normalize
+    end
   end
 end

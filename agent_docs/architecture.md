@@ -6,7 +6,7 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │                         Engine.start()                          │
 ├─────────────────────────────────────────────────────────────────┤
-│  Game Loop: update components → render → swap buffers           │
+│  Game Loop: physics → update components → render → swap buffers │
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │   ┌──────────────┐    ┌──────────────┐    ┌──────────────┐     │
@@ -15,10 +15,10 @@
 │   └──────────────┘    └──────────────┘    └──────────────┘     │
 │          │                                                      │
 │          ▼                                                      │
-│   ┌──────────────┐    ┌──────────────┐                          │
-│   │   Material   │───▶│   Shader     │                          │
-│   │  (uniforms)  │    │    (GLSL)    │                          │
-│   └──────────────┘    └──────────────┘                          │
+│   ┌──────────────┐    ┌──────────────┐    ┌──────────────┐     │
+│   │   Physics    │    │   Material   │───▶│   Shader     │     │
+│   │  (Box3D)     │    │  (uniforms)  │    │    (GLSL)    │     │
+│   └──────────────┘    └──────────────┘    └──────────────┘     │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -30,6 +30,7 @@ lib/engine/
 ├── components/           # Game components (logic + renderers)
 │   ├── renderers/       # MeshRenderer, SpriteRenderer, FontRenderer
 │   └── ui/              # UI-specific (Rect, Flex, SpriteRenderer)
+├── physics/             # Box3D world, Rigidbody, colliders
 ├── rendering/           # RenderPipeline, shadow maps, post-processing
 ├── shaders/             # GLSL vertex/fragment shaders
 ├── metal/               # macOS Metal compute shaders
@@ -41,6 +42,7 @@ samples/                 # Example games
 ├── asteroids/           # 2D arcade shooter
 ├── cubes/               # 3D rendering demo
 ├── shrink_racer/        # 3D racing game
+├── physics/             # Physics engine demo
 └── ui_test/             # UI system showcase
 ```
 

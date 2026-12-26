@@ -21,6 +21,7 @@ Gem::Specification.new do |s|
   s.required_ruby_version = '>= 3.3.1'
 
   s.add_runtime_dependency "native_audio", "~> 0.5.0"
+  s.add_runtime_dependency "box3d_bindings", "~> 0.1.0"
   s.add_runtime_dependency 'concurrent-ruby'
   s.add_runtime_dependency 'os'
   s.add_runtime_dependency 'matrix', '~> 0.3'

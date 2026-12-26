@@ -117,6 +117,66 @@ describe Engine::Quaternion do
     end
   end
 
+  describe "conversion from [x, y, z, w]" do
+    it "creates a quaternion and converts back" do
+      quaternion = described_class.from_xyzw(1, 2, 3, 4)
+
+      expect(quaternion.w).to eq(4)
+      expect(quaternion.x).to eq(1)
+      expect(quaternion.y).to eq(2)
+      expect(quaternion.z).to eq(3)
+      expect(quaternion.to_xyzw).to eq([1, 2, 3, 4])
+    end
+  end
+
+  describe "#conjugate" do
+    it "negates the vector part" do
+      quaternion = described_class.new(1, 2, 3, 4).conjugate
+
+      expect([quaternion.w, quaternion.x, quaternion.y, quaternion.z]).to eq([1, -2, -3, -4])
+    end
+  end
+
+  describe "#normalize" do
+    it "returns a unit quaternion" do
+      quaternion = described_class.new(1, 2, 3, 4).normalize
+
+      expect(quaternion.magnitude).to be_within(1e-6).of(1.0)
+      expect { described_class.new(0, 0, 0, 0).normalize }.to raise_error(ArgumentError)
+    end
+  end
+
+  describe "#rotate" do
+    it "rotates a vector around the Z axis" do
+      quaternion = described_class.from_euler(Vector[0, 0, 90])
+      result = quaternion.rotate(Vector[1, 0, 0])
+
+      expect(result).to be_vector(Vector[0, 1, 0])
+    end
+  end
+
+  describe "#same_rotation?" do
+    it "treats q and -q as the same rotation" do
+      quaternion = described_class.from_euler(Vector[10, 20, 30])
+      negated = described_class.new(-quaternion.w, -quaternion.x, -quaternion.y, -quaternion.z)
+
+      expect(quaternion.same_rotation?(quaternion)).to be(true)
+      expect(quaternion.same_rotation?(negated)).to be(true)
+      expect(quaternion.same_rotation?(described_class.from_euler(Vector[0, 0, 0]))).to be(false)
+    end
+  end
+
+  describe "basis conversions" do
+    it "round-trips a quaternion through its basis" do
+      quaternion = described_class.from_euler(Vector[30, 45, 60])
+      x_axis, y_axis, z_axis = quaternion.basis
+      rebuilt = described_class.from_basis(x_axis, y_axis, z_axis)
+
+      expect(rebuilt.same_rotation?(quaternion)).to be(true)
+      expect([x_axis, y_axis, z_axis].map(&:magnitude)).to all(be_within(1e-6).of(1.0))
+    end
+  end
+
   describe "when converting to and from euler angles" do
     it "keeps basis rotations the same" do
       expect(described_class.from_euler(Vector[0, 0, 0]).to_euler).to be_vector(Vector[0, 0, 0])

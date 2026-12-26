@@ -62,6 +62,7 @@ module Engine
       delta_time = @time - @old_time
 
       print_fps(delta_time)
+      Physics.step(delta_time)
       GameObject.update_all(delta_time)
 
       @swap_buffers_promise.wait! if @swap_buffers_promise
@@ -99,6 +100,7 @@ module Engine
     GameObject.destroy_all
     Component.erase_destroyed_components
     GameObject.erase_destroyed_objects
+    Physics.reset!
     GLFW.SetWindowShouldClose(Window.window, 1)
   end
 
@@ -108,6 +110,7 @@ module Engine
     GameObject.destroy_all
     Component.erase_destroyed_components
     GameObject.erase_destroyed_objects
+    Physics.reset!
   end
 
   private
