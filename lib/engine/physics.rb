@@ -283,7 +283,7 @@ module Engine
           current_rotation = Transform.world_quaternion(game_object)
 
           moved = (current_position - entry.last_position).magnitude > POSITION_TOLERANCE
-          rotated = !Transform.quaternions_equal?(current_rotation, entry.last_rotation, ROTATION_TOLERANCE)
+          rotated = !quaternions_close?(current_rotation, entry.last_rotation)
           next unless moved || rotated
 
           body.position = Transform.array(current_position) if moved
@@ -309,8 +309,9 @@ module Engine
           if game_object.parent
             parent = game_object.parent
             local_position = parent.world_to_local_coordinate(world_position)
-            parent_rotation = Transform.world_quaternion(parent)
-            local_rotation = Transform.quat_mul(Transform.quat_conjugate(parent_rotation), world_rotation)
+            parent_rotation = Engine::Quaternion.from_xyzw(*Transform.world_quaternion(parent))
+            world_rotation_quaternion = Engine::Quaternion.from_xyzw(*world_rotation)
+            local_rotation = (parent_rotation.conjugate * world_rotation_quaternion).to_xyzw
             engine_rotation = Transform.engine_quaternion_from_box3d(local_rotation)
           else
             local_position = world_position
@@ -330,9 +331,16 @@ module Engine
           game_object.pos = position
         end
 
-        unless Transform.engine_quaternions_equal?(game_object.rotation, rotation, ROTATION_TOLERANCE)
+        unless game_object.rotation.same_rotation?(rotation, ROTATION_TOLERANCE)
           game_object.rotation = rotation
         end
+      end
+
+      def quaternions_close?(a, b)
+        Engine::Quaternion.from_xyzw(*a).same_rotation?(
+          Engine::Quaternion.from_xyzw(*b),
+          ROTATION_TOLERANCE
+        )
       end
 
       def dispatch_events

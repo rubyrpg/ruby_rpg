@@ -75,9 +75,8 @@ describe Engine::Physics do
       expect(game_object.euler_angles[2]).to be < -10.0
       expect(rigidbody.angular_velocity).not_to be_vector(Vector[0, 0, 0])
       expect(
-        Engine::Physics::Transform.quaternions_equal?(
-          Engine::Physics::Transform.world_quaternion(game_object),
-          rigidbody.body.rotation,
+        Engine::Quaternion.from_xyzw(*Engine::Physics::Transform.world_quaternion(game_object)).same_rotation?(
+          Engine::Quaternion.from_xyzw(*rigidbody.body.rotation),
           1e-3
         )
       ).to be(true)
