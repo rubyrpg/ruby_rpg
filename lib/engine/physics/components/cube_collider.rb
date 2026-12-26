@@ -26,7 +26,7 @@ module Engine
           body.create_box_shape(
             half_extents: Transform.box3d_vector(@half_extents),
             center: Transform.box3d_vector(center),
-            rotation: Transform.quaternion_to_box3d(rotation),
+            rotation: Transform.box3d_quaternion(rotation),
             **shape_options
           )
         end

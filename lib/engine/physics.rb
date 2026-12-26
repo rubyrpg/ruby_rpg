@@ -230,7 +230,7 @@ module Engine
             world.create_body(
               type: :static,
               position: Transform.box3d_vector(position),
-              rotation: Transform.quaternion_to_box3d(rotation),
+              rotation: Transform.box3d_quaternion(rotation),
               name: owner.name
             )
           end
@@ -292,7 +292,7 @@ module Engine
           next unless moved || rotated
 
           body.position = Transform.box3d_vector(current_position) if moved
-          body.rotation = Transform.quaternion_to_box3d(current_rotation) if rotated
+          body.rotation = Transform.box3d_quaternion(current_rotation) if rotated
           body.awake = true if body.type == :dynamic
 
           entry.last_position = current_position
@@ -309,7 +309,7 @@ module Engine
           next if game_object.destroyed?
 
           world_position = Transform.vector(body.position)
-          world_rotation = Transform.quaternion_from_box3d(body.rotation)
+          world_rotation = Transform.quaternion(body.rotation)
 
           if game_object.parent
             parent = game_object.parent

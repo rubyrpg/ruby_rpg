@@ -177,7 +177,7 @@ module Engine
           options = {
             type: @body_type,
             position: Transform.box3d_vector(position),
-            rotation: Transform.quaternion_to_box3d(rotation),
+            rotation: Transform.box3d_quaternion(rotation),
             linear_velocity: Transform.box3d_vector(@linear_velocity),
             angular_velocity: Transform.box3d_vector(@angular_velocity),
             linear_damping: @linear_damping.to_f,

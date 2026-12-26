@@ -18,7 +18,7 @@ module Engine
         vector(value).to_a
       end
 
-      def quaternion_from_box3d(value)
+      def quaternion(value)
         coords = value.respond_to?(:to_a) ? value.to_a : value
         unless coords.is_a?(Array) && coords.length == 4 && coords.all? { |c| c.is_a?(Numeric) }
           raise ArgumentError, "Expected a quaternion as [x, y, z, w], got #{value.inspect}"
@@ -27,7 +27,7 @@ module Engine
         Engine::Quaternion.from_xyzw(*coords.map(&:to_f)).normalize
       end
 
-      def quaternion_to_box3d(quaternion)
+      def box3d_quaternion(quaternion)
         quaternion.to_xyzw
       end
 
