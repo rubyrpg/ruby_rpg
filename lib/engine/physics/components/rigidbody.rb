@@ -49,7 +49,7 @@ module Engine
 
         def linear_velocity
           if (attached_body = body)
-            @linear_velocity = TypeConversion.vector(attached_body.linear_velocity)
+            @linear_velocity = attached_body.linear_velocity
           else
             @linear_velocity
           end
@@ -57,12 +57,12 @@ module Engine
 
         def linear_velocity=(value)
           @linear_velocity = TypeConversion.vector(value)
-          body.linear_velocity = TypeConversion.box3d_vector(@linear_velocity) if body
+          body.linear_velocity = @linear_velocity if body
         end
 
         def angular_velocity
           if (attached_body = body)
-            @angular_velocity = TypeConversion.vector(attached_body.angular_velocity)
+            @angular_velocity = attached_body.angular_velocity
           else
             @angular_velocity
           end
@@ -70,7 +70,7 @@ module Engine
 
         def angular_velocity=(value)
           @angular_velocity = TypeConversion.vector(value)
-          body.angular_velocity = TypeConversion.box3d_vector(@angular_velocity) if body
+          body.angular_velocity = @angular_velocity if body
         end
 
         def linear_damping
@@ -143,35 +143,35 @@ module Engine
         def apply_force(force, point = nil, wake: true)
           attached_body = body!
           if point
-            attached_body.apply_force(TypeConversion.box3d_vector(force), TypeConversion.box3d_vector(point), wake: wake)
+            attached_body.apply_force(TypeConversion.vector(force), TypeConversion.vector(point), wake: wake)
           else
-            attached_body.apply_force_to_center(TypeConversion.box3d_vector(force), wake: wake)
+            attached_body.apply_force_to_center(TypeConversion.vector(force), wake: wake)
           end
         end
 
         def apply_force_to_center(force, wake: true)
-          body!.apply_force_to_center(TypeConversion.box3d_vector(force), wake: wake)
+          body!.apply_force_to_center(TypeConversion.vector(force), wake: wake)
         end
 
         def apply_torque(torque)
-          body!.apply_torque(TypeConversion.box3d_vector(torque))
+          body!.apply_torque(TypeConversion.vector(torque))
         end
 
         def apply_linear_impulse(impulse, point = nil, wake: true)
           attached_body = body!
           if point
-            attached_body.apply_linear_impulse(TypeConversion.box3d_vector(impulse), TypeConversion.box3d_vector(point), wake: wake)
+            attached_body.apply_linear_impulse(TypeConversion.vector(impulse), TypeConversion.vector(point), wake: wake)
           else
-            attached_body.apply_linear_impulse_to_center(TypeConversion.box3d_vector(impulse), wake: wake)
+            attached_body.apply_linear_impulse_to_center(TypeConversion.vector(impulse), wake: wake)
           end
         end
 
         def apply_linear_impulse_to_center(impulse, wake: true)
-          body!.apply_linear_impulse_to_center(TypeConversion.box3d_vector(impulse), wake: wake)
+          body!.apply_linear_impulse_to_center(TypeConversion.vector(impulse), wake: wake)
         end
 
         def apply_angular_impulse(impulse)
-          body!.apply_angular_impulse(TypeConversion.box3d_vector(impulse))
+          body!.apply_angular_impulse(TypeConversion.vector(impulse))
         end
 
         def _attach_body(body)
@@ -181,10 +181,10 @@ module Engine
         def _body_options(position:, rotation:)
           options = {
             type: @body_type,
-            position: TypeConversion.box3d_vector(position),
+            position: position,
             rotation: TypeConversion.box3d_quaternion(rotation),
-            linear_velocity: TypeConversion.box3d_vector(@linear_velocity),
-            angular_velocity: TypeConversion.box3d_vector(@angular_velocity),
+            linear_velocity: @linear_velocity,
+            angular_velocity: @angular_velocity,
             linear_damping: @linear_damping.to_f,
             angular_damping: @angular_damping.to_f,
             gravity_scale: @gravity_scale.to_f,
@@ -198,8 +198,8 @@ module Engine
         end
 
         def _sync_runtime_state(body)
-          @linear_velocity = TypeConversion.vector(body.linear_velocity)
-          @angular_velocity = TypeConversion.vector(body.angular_velocity)
+          @linear_velocity = body.linear_velocity
+          @angular_velocity = body.angular_velocity
         end
 
         private

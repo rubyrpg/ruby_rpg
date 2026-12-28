@@ -30,7 +30,7 @@ module Engine
     class << self
       def world
         @world = nil if @world && !@world.valid?
-        @world ||= Box3D::World.new(gravity: TypeConversion.box3d_vector(@gravity))
+        @world ||= Box3D::World.new(gravity: @gravity)
       end
 
       def gravity
@@ -39,7 +39,7 @@ module Engine
 
       def gravity=(value)
         @gravity = TypeConversion.vector(value)
-        @world.gravity = TypeConversion.box3d_vector(@gravity) if @world&.valid?
+        @world.gravity = @gravity if @world&.valid?
       end
 
       def sub_steps
@@ -117,27 +117,29 @@ module Engine
       end
 
       def cast_ray(origin, translation, mask_bits: nil, category_bits: nil)
-        origin_array = TypeConversion.box3d_vector(origin)
-        translation_vector = TypeConversion.vector(translation)
-        raise ArgumentError, "translation must be non-zero" if translation_vector.magnitude <= 0.0
+        origin = TypeConversion.vector(origin) unless native_vector?(origin)
+        translation = TypeConversion.vector(translation) unless native_vector?(translation)
+
+        tx = translation[0]
+        ty = translation[1]
+        tz = translation[2]
+        length_squared = tx * tx + ty * ty + tz * tz
+        raise ArgumentError, "translation must be non-zero" if length_squared <= 0.0
 
         return nil unless @world&.valid?
-        return nil unless @entries.any?
+        return nil if @entries.empty?
 
-        filter = {}
-        filter[:mask_bits] = mask_bits unless mask_bits.nil?
-        filter[:category_bits] = category_bits unless category_bits.nil?
-
-        hit = @world.cast_ray_closest(origin_array, TypeConversion.box3d_vector(translation_vector), **filter)
+        hit = cast_ray_closest(origin, translation, mask_bits, category_bits)
         return nil unless hit
 
+        shape, point, normal, fraction = hit
         RaycastHit.new(
-          collider: @shape_owners[hit.shape],
-          shape: hit.shape,
-          point: TypeConversion.vector(hit.point),
-          normal: TypeConversion.vector(hit.normal),
-          fraction: hit.fraction,
-          distance: hit.fraction * translation_vector.magnitude
+          collider: @shape_owners[shape],
+          shape: shape,
+          point: point,
+          normal: normal,
+          fraction: fraction,
+          distance: fraction * Math.sqrt(length_squared)
         )
       end
 
@@ -198,6 +200,29 @@ module Engine
 
       private
 
+      # Box3D accepts Vector and Array directly; values matching this fast path
+      # are passed through without allocating a replacement Vector.
+      def native_vector?(value)
+        return false unless value.is_a?(Vector) || value.is_a?(Array)
+        return false unless value.size == 3
+
+        (value[0].is_a?(Float) || value[0].is_a?(Integer)) &&
+          (value[1].is_a?(Float) || value[1].is_a?(Integer)) &&
+          (value[2].is_a?(Float) || value[2].is_a?(Integer))
+      end
+
+      def cast_ray_closest(origin, translation, mask_bits, category_bits)
+        if mask_bits.nil? && category_bits.nil?
+          @world.cast_ray_closest_raw(origin, translation)
+        elsif category_bits.nil?
+          @world.cast_ray_closest_raw(origin, translation, mask_bits: mask_bits)
+        elsif mask_bits.nil?
+          @world.cast_ray_closest_raw(origin, translation, category_bits: category_bits)
+        else
+          @world.cast_ray_closest_raw(origin, translation, mask_bits: mask_bits, category_bits: category_bits)
+        end
+      end
+
       def normalize_event_type(event_type)
         event_type = event_type.to_sym
         unless EVENT_TYPES.include?(event_type)
@@ -237,7 +262,7 @@ module Engine
           else
             world.create_body(
               type: :static,
-              position: TypeConversion.box3d_vector(position),
+              position: position,
               rotation: TypeConversion.box3d_quaternion(rotation),
               name: owner.name
             )
@@ -299,7 +324,7 @@ module Engine
           rotated = !current_rotation.same_rotation?(entry.last_rotation)
           next unless moved || rotated
 
-          body.position = TypeConversion.box3d_vector(current_position) if moved
+          body.position = current_position if moved
           body.rotation = TypeConversion.box3d_quaternion(current_rotation) if rotated
           body.awake = true if body.type == :dynamic
 
@@ -316,7 +341,7 @@ module Engine
           game_object = entry.owner
           next if game_object.destroyed?
 
-          world_position = TypeConversion.vector(body.position)
+          world_position = body.position
           world_rotation = TypeConversion.quaternion(body.rotation)
 
           if game_object.parent
@@ -388,8 +413,8 @@ module Engine
           ContactHitEvent.new(
             a: a,
             b: b,
-            point: TypeConversion.vector(event.point),
-            normal: TypeConversion.vector(event.normal),
+            point: event.point,
+            normal: event.normal,
             approach_speed: event.approach_speed
           )
         end

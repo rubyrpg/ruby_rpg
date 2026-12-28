@@ -6,16 +6,22 @@ module Engine
       module_function
 
       def vector(value)
-        coords = value.respond_to?(:to_a) ? value.to_a : value
-        unless coords.is_a?(Array) && coords.length == 3 && coords.all? { |c| c.is_a?(Numeric) }
+        coords =
+          if value.is_a?(Vector) || value.is_a?(Array)
+            value
+          elsif value.respond_to?(:to_a)
+            value.to_a
+          else
+            value
+          end
+
+        unless (coords.is_a?(Vector) || coords.is_a?(Array)) &&
+               coords.size == 3 &&
+               coords[0].is_a?(Numeric) && coords[1].is_a?(Numeric) && coords[2].is_a?(Numeric)
           raise ArgumentError, "Expected a 3-component numeric vector, got #{value.inspect}"
         end
 
         Vector[coords[0].to_f, coords[1].to_f, coords[2].to_f]
-      end
-
-      def box3d_vector(value)
-        vector(value).to_a
       end
 
       def quaternion(value)

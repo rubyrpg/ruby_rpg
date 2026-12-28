@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name = 'ruby_rpg'
-  s.version = '0.1.15'
+  s.version = '0.1.16'
   s.authors = ['Max Hatfull']
   s.email = "max.hatfull@gmail.com"
   s.summary = "A game engine written in Ruby"
@@ -20,8 +20,8 @@ Gem::Specification.new do |s|
   s.license = "MIT"
   s.required_ruby_version = '>= 3.3.1'
 
-  s.add_runtime_dependency "native_audio", "~> 0.5.0"
-  s.add_runtime_dependency "box3d_bindings", "~> 0.1.0"
+  s.add_runtime_dependency "native_audio", "~> 0.5.11"
+  s.add_runtime_dependency "box3d_bindings", "~> 0.2.0"
   s.add_runtime_dependency 'concurrent-ruby'
   s.add_runtime_dependency 'os'
   s.add_runtime_dependency 'matrix', '~> 0.3'
