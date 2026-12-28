@@ -117,8 +117,8 @@ module Engine
       end
 
       def cast_ray(origin, translation, mask_bits: nil, category_bits: nil)
-        origin = TypeConversion.vector(origin) unless native_vector?(origin)
-        translation = TypeConversion.vector(translation) unless native_vector?(translation)
+        origin = TypeConversion.input_vector(origin)
+        translation = TypeConversion.input_vector(translation)
 
         tx = translation[0]
         ty = translation[1]
@@ -199,17 +199,6 @@ module Engine
       end
 
       private
-
-      # Box3D accepts Vector and Array directly; values matching this fast path
-      # are passed through without allocating a replacement Vector.
-      def native_vector?(value)
-        return false unless value.is_a?(Vector) || value.is_a?(Array)
-        return false unless value.size == 3
-
-        (value[0].is_a?(Float) || value[0].is_a?(Integer)) &&
-          (value[1].is_a?(Float) || value[1].is_a?(Integer)) &&
-          (value[2].is_a?(Float) || value[2].is_a?(Integer))
-      end
 
       def cast_ray_closest(origin, translation, mask_bits, category_bits)
         if mask_bits.nil? && category_bits.nil?
