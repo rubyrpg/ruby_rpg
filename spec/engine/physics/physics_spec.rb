@@ -374,10 +374,23 @@ describe Engine::Physics do
       expect(hit.collider).to eq(floor_collider)
     end
 
+    it "accepts arrays for ray vectors and returns Vector hit fields" do
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[10, 0.5, 10])
+      Engine::GameObject.create(components: [floor_collider])
+
+      hit = described_class.cast_ray([0, 5, 0], [0, -10, 0])
+
+      expect(hit.point).to be_a(Vector)
+      expect(hit.normal).to be_a(Vector)
+      expect(hit.point).to be_vector(Vector[0, 0.5, 0], tolerance: 1e-3)
+      expect(hit.distance).to be_within(1e-3).of(4.5)
+    end
+
     it "validates ray arguments" do
       expect { described_class.raycast(Vector[0, 5, 0], Vector[0, 0, 0]) }.to raise_error(ArgumentError)
       expect { described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0], max_distance: 0) }.to raise_error(ArgumentError)
       expect { described_class.cast_ray(Vector[0, 5], Vector[0, -10, 0]) }.to raise_error(ArgumentError)
+      expect { described_class.cast_ray(Vector[0, 5, 0], Vector[0, 0, 0]) }.to raise_error(ArgumentError)
     end
   end
 end

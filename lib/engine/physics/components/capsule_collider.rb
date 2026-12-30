@@ -31,8 +31,8 @@ module Engine
 
           body.create_capsule_shape(
             radius: @radius.to_f,
-            center1: TypeConversion.box3d_vector(center1),
-            center2: TypeConversion.box3d_vector(center2),
+            center1: center1,
+            center2: center2,
             **shape_options
           )
         end
