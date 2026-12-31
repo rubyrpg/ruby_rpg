@@ -7,7 +7,7 @@ module Cubes
         name: "Cube",
         pos: pos,
         rotation: rotation,
-        scale: Vector[size, size, size],
+        scale: CGLM::Vec3[size, size, size],
         components: [
           Engine::Components::MeshRenderer.create(
             mesh: Engine::Mesh.for("assets/teapot"),
@@ -28,7 +28,7 @@ module Cubes
           material.set_float("diffuseStrength", 0.5)
           material.set_float("specularStrength", 0.7)
           material.set_float("specularPower", 32.0)
-          material.set_vec3("ambientLight", Vector[0.02, 0.02, 0.02])
+          material.set_vec3("ambientLight", CGLM::Vec3[0.02, 0.02, 0.02])
           material
         end
     end

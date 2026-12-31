@@ -6,7 +6,7 @@ module Cubes
       Engine::GameObject.create(
         name: "Text",
         pos: pos,
-        scale: Vector[1, 1, 1] * size,
+        scale: CGLM::Vec3[1, 1, 1] * size,
         rotation: rotation,
         components: [
           Engine::Components::FontRenderer.create(font: Engine::Font.open_sans, string: text)

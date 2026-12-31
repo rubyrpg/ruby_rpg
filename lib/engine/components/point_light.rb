@@ -8,12 +8,12 @@ module Engine::Components
 
     # Cubemap face directions: +X, -X, +Y, -Y, +Z, -Z
     CUBE_DIRECTIONS = [
-      { dir: Vector[1, 0, 0],  up: Vector[0, -1, 0] },   # +X
-      { dir: Vector[-1, 0, 0], up: Vector[0, -1, 0] },   # -X
-      { dir: Vector[0, 1, 0],  up: Vector[0, 0, 1] },    # +Y
-      { dir: Vector[0, -1, 0], up: Vector[0, 0, -1] },   # -Y
-      { dir: Vector[0, 0, 1],  up: Vector[0, -1, 0] },   # +Z
-      { dir: Vector[0, 0, -1], up: Vector[0, -1, 0] }    # -Z
+      { dir: CGLM::Vec3[1, 0, 0],  up: CGLM::Vec3[0, -1, 0] },   # +X
+      { dir: CGLM::Vec3[-1, 0, 0], up: CGLM::Vec3[0, -1, 0] },   # -X
+      { dir: CGLM::Vec3[0, 1, 0],  up: CGLM::Vec3[0, 0, 1] },    # +Y
+      { dir: CGLM::Vec3[0, -1, 0], up: CGLM::Vec3[0, 0, -1] },   # -Y
+      { dir: CGLM::Vec3[0, 0, 1],  up: CGLM::Vec3[0, -1, 0] },   # +Z
+      { dir: CGLM::Vec3[0, 0, -1], up: CGLM::Vec3[0, -1, 0] }    # -Z
     ].freeze
 
     serialize :range, :colour, :cast_shadows
@@ -73,7 +73,7 @@ module Engine::Components
       CUBE_DIRECTIONS.map do |face|
         target = light_pos + face[:dir]
         view = look_at(light_pos, target, face[:up])
-        (proj * view).transpose
+        proj * view
       end
     end
   end

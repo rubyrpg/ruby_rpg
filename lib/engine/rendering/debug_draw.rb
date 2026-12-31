@@ -119,7 +119,7 @@ module Rendering
       end
 
       def camera_matrix
-        Engine::Camera.instance&.matrix || Matrix.identity(4)
+        Engine::Camera.instance&.matrix || CGLM::Mat4.identity
       end
 
       def line_shader

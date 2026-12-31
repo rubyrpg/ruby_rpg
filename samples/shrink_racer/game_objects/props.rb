@@ -7,16 +7,16 @@ module ShrinkRacer
         name: "Cone",
         pos: pos,
         rotation: rotation,
-        scale: Vector[1, 1, 1],
+        scale: CGLM::Vec3[1, 1, 1],
         components: [
           TreeCollider.new(0.05),
         ]
       )
       Engine::GameObject.create(
         name: "Cone",
-        pos: Vector[0, 0.023, 0],
-        rotation: Vector[0, rand(0..360), 0],
-        scale: Vector[0.3, 0.3, 0.3],
+        pos: CGLM::Vec3[0, 0.023, 0],
+        rotation: CGLM::Vec3[0, rand(0..360), 0],
+        scale: CGLM::Vec3[0.3, 0.3, 0.3],
         components: [
           Engine::Components::MeshRenderer.create(
             mesh: Engine::Mesh.for("assets/cars/cone"),
@@ -34,16 +34,16 @@ module ShrinkRacer
         name: "Coin",
         pos: pos,
         rotation: rotation,
-        scale: Vector[1, 1, 1],
+        scale: CGLM::Vec3[1, 1, 1],
         components: [
           CoinCollider.new(0.075)
         ]
       )
       Engine::GameObject.create(
         name: "Coin",
-        pos: Vector[0, 0.023, 0],
-        rotation: Vector[0, rand(0..360), 0],
-        scale: Vector[0.5, 0.5, 0.3],
+        pos: CGLM::Vec3[0, 0.023, 0],
+        rotation: CGLM::Vec3[0, rand(0..360), 0],
+        scale: CGLM::Vec3[0.5, 0.5, 0.3],
         components: [
           Spinner.create,
           Engine::Components::MeshRenderer.create(
@@ -70,7 +70,7 @@ module ShrinkRacer
         material.set_float("diffuseStrength", 0.1)
         material.set_float("specularStrength", 0.1)
         material.set_float("specularPower", 32.0)
-        material.set_vec3("ambientLight", Vector[0.8, 0.7, 0.5])
+        material.set_vec3("ambientLight", CGLM::Vec3[0.8, 0.7, 0.5])
         material
       end
     end
@@ -82,7 +82,7 @@ module ShrinkRacer
       material.set_float("diffuseStrength", 0.5)
       material.set_float("specularStrength", 0.6)
       material.set_float("specularPower", 32.0)
-      material.set_vec3("ambientLight", Vector[0.17, 0.15, 0.22])
+      material.set_vec3("ambientLight", CGLM::Vec3[0.17, 0.15, 0.22])
       material
     end
   end

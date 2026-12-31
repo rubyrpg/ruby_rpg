@@ -7,7 +7,7 @@ module Asteroids
 
     def self.create
       parent = Engine::GameObject.create(name: "FPS Counter Container")
-      parent.add_child Text.create(Vector[TEXT_SIZE, Engine::Window.height - TEXT_SIZE, UI_Z_ORDER], 0, TEXT_SIZE, "FPS: ", components: [ Asteroids::FpsComponent.new ])
+      parent.add_child Text.create(CGLM::Vec3[TEXT_SIZE, Engine::Window.height - TEXT_SIZE, UI_Z_ORDER], 0, TEXT_SIZE, "FPS: ", components: [ Asteroids::FpsComponent.new ])
     end
   end
 end

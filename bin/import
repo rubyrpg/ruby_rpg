@@ -9,7 +9,7 @@ require_relative '../lib/engine/path'
 require_relative '../lib/engine/tangent_calculator'
 
 require 'fileutils'
-require "matrix"
+require "cglm_bindings"
 
 assets_path = ARGV[0]
 

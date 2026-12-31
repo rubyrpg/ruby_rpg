@@ -22,12 +22,12 @@ module Engine::Components
 
       def set_shader_camera_matrix
         # Y-down coordinate system: (0,0) at top-left, Y increases downward
-        camera_matrix = Matrix[
-          [2.0 / Engine::Window.framebuffer_width, 0, 0, 0],
-          [0, -2.0 / Engine::Window.framebuffer_height, 0, 0],
-          [0, 0, 1, 0],
-          [-1, 1, 0, 1]
-        ]
+        camera_matrix = CGLM::Mat4.new([
+          2.0 / Engine::Window.framebuffer_width, 0.0, 0.0, 0.0,
+          0.0, -2.0 / Engine::Window.framebuffer_height, 0.0, 0.0,
+          0.0, 0.0, 1.0, 0.0,
+          -1.0, 1.0, 0.0, 1.0
+        ])
         shader.set_mat4("camera", camera_matrix)
       end
 
@@ -43,12 +43,12 @@ module Engine::Components
         x = rect.left + (scale * 0.5)
         y = rect.top + (scale * 0.5)
 
-        model_matrix = Matrix[
-          [scale, 0, 0, 0],
-          [0, scale, 0, 0],
-          [0, 0, 1, 0],
-          [x, y, 0, 1]
-        ]
+        model_matrix = CGLM::Mat4.new([
+          scale, 0.0, 0.0, 0.0,
+          0.0, scale, 0.0, 0.0,
+          0.0, 0.0, 1.0, 0.0,
+          x, y, 0.0, 1.0
+        ])
 
         shader.set_mat4("model", model_matrix)
       end

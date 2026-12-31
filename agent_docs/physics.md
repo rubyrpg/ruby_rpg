@@ -7,7 +7,10 @@
 it automatically in the game loop before component updates.
 
 - Units are Box3D's: metres, kilograms and seconds.
-- Default gravity is `Vector[0, -9.81, 0]`.
+- Default gravity is `CGLM::Vec3[0, -9.81, 0]`.
+- Box3D is configured with the `:cglm` vector adapter, so all physics
+  vectors are `CGLM::Vec3` and Box3D rotations are converted to/from
+  `CGLM::Quat` at the engine boundary.
 - GameObjects without any collider or rigidbody do not create physics bodies.
 
 Key files:
@@ -20,7 +23,7 @@ Key files:
 ## Configuring the world
 
 ```ruby
-Engine::Physics.gravity = Vector[0, -9.81, 0] # accepts a Vector or [x, y, z]
+Engine::Physics.gravity = CGLM::Vec3[0, -9.81, 0]
 Engine::Physics.sub_steps = 4                  # Box3D sub-steps per frame (default 4)
 Engine::Physics.world                          # underlying Box3D::World, for advanced use
 ```
@@ -36,12 +39,12 @@ A `Rigidbody` component creates a dynamic body by default:
 
 ```ruby
 Engine::GameObject.create(
-  pos: Vector[0, 5, 0],
+  pos: CGLM::Vec3[0, 5, 0],
   components: [
     Engine::Physics::Components::Rigidbody.create(
       body_type: :dynamic,          # :static, :kinematic or :dynamic
-      linear_velocity: Vector[0, 0, 0],
-      angular_velocity: Vector[0, 0, 0],
+      linear_velocity: CGLM::Vec3[0, 0, 0],
+      angular_velocity: CGLM::Vec3[0, 0, 0],
       linear_damping: 0.0,
       angular_damping: 0.0,
       gravity_scale: 1.0,
@@ -83,7 +86,7 @@ All colliders share these options:
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| `center` | `Vector[0, 0, 0]` | Local offset of the shape on the body |
+| `center` | `CGLM::Vec3[0, 0, 0]` | Local offset of the shape on the body |
 | `density` | `1000.0` | kg/m³, used to compute body mass |
 | `friction` | `0.6` | Coulomb friction |
 | `restitution` | `0.0` | Bounce (0-1) |
@@ -99,7 +102,7 @@ All colliders share these options:
 Geometry-specific options:
 
 - `SphereCollider.create(radius: 1.0, ...)`
-- `CubeCollider.create(half_extents: Vector[0.5, 0.5, 0.5], rotation: Engine::Quaternion.new(1, 0, 0, 0), ...)`
+- `CubeCollider.create(half_extents: CGLM::Vec3[0.5, 0.5, 0.5], rotation: Engine::Quaternion.new(1, 0, 0, 0), ...)`
 - `CapsuleCollider.create(radius: 0.5, height: 2.0, ...)` - `height` is total height including caps
 
 Collider dimensions are explicit and independent of `GameObject#scale`.
@@ -118,12 +121,12 @@ Collider dimensions are explicit and independent of `GameObject#scale`.
 ```ruby
 car = Engine::GameObject.create(components: [
   Engine::Physics::Components::Rigidbody.create,
-  Engine::Physics::Components::CubeCollider.create(half_extents: Vector[1, 0.5, 2])
+  Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[1, 0.5, 2])
 ])
 
 Engine::GameObject.create(
   parent: car,
-  pos: Vector[1.5, 0, 0],
+  pos: CGLM::Vec3[1.5, 0, 0],
   components: [Engine::Physics::Components::SphereCollider.create(radius: 0.5)]
 )
 ```
@@ -193,8 +196,8 @@ Raycasts:
 
 ```ruby
 hit = Engine::Physics.raycast(
-  Vector[0, 5, 0],
-  Vector[0, -1, 0],
+  CGLM::Vec3[0, 5, 0],
+  CGLM::Vec3[0, -1, 0],
   max_distance: 20.0,
   mask_bits: nil,
   category_bits: nil
@@ -202,14 +205,14 @@ hit = Engine::Physics.raycast(
 
 if hit
   hit.collider      # collider component that was hit
-  hit.point         # Vector
-  hit.normal        # Vector
+  hit.point         # CGLM::Vec3
+  hit.normal        # CGLM::Vec3
   hit.distance      # distance along the ray
   hit.fraction      # 0.0-1.0 along the translation
 end
 
 # Or use Box3D translation semantics:
-Engine::Physics.cast_ray(Vector[0, 5, 0], Vector[0, -10, 0])
+Engine::Physics.cast_ray(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, -10, 0])
 ```
 
 ## Serialization

@@ -5,9 +5,9 @@ describe Engine::Path do
     context "when the path is a triangle" do
       let(:path) do
         Engine::Path.new([
-          Vector[0, 0],
-          Vector[0, 1],
-          Vector[1, 0]
+          CGLM::Vec2[0, 0],
+          CGLM::Vec2[0, 1],
+          CGLM::Vec2[1, 0]
         ])
       end
 
@@ -20,11 +20,11 @@ describe Engine::Path do
     context "when the path contains a concave point" do
       let(:path) do
         Engine::Path.new([
-          Vector[0, 0],
-          Vector[0, 1],
-          Vector[0.5, 0.5],
-          Vector[1, 1],
-          Vector[1, 0]
+          CGLM::Vec2[0, 0],
+          CGLM::Vec2[0, 1],
+          CGLM::Vec2[0.5, 0.5],
+          CGLM::Vec2[1, 1],
+          CGLM::Vec2[1, 0]
         ])
       end
 
@@ -43,11 +43,11 @@ describe Engine::Path do
       context "when the path intersects a convex triangle" do
         let(:path) do
           Engine::Path.new([
-            Vector[0, 0],
-            Vector[0, 1],
-            Vector[1, 1],
-            Vector[1, 0],
-            Vector[0.1, 0.9]
+            CGLM::Vec2[0, 0],
+            CGLM::Vec2[0, 1],
+            CGLM::Vec2[1, 1],
+            CGLM::Vec2[1, 0],
+            CGLM::Vec2[0.1, 0.9]
           ])
         end
 

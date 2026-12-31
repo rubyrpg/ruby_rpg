@@ -28,7 +28,7 @@ module Rendering
       ssao_material.set_runtime_texture("normalTexture", PostProcessingEffect.normal_texture)
       ssao_material.set_runtime_texture("noiseTexture", noise_texture)
 
-      ssao_material.set_mat4("projection", camera.projection.transpose)
+      ssao_material.set_mat4("projection", camera.projection)
       ssao_material.set_mat4("view", camera.view_matrix)
       ssao_material.set_mat4("inverseVP", camera.inverse_vp_matrix)
       ssao_material.set_float("nearPlane", camera.near)
@@ -89,7 +89,7 @@ module Rendering
           scale = i.to_f / @kernel_size
           scale = lerp(0.1, 1.0, scale * scale)
 
-          samples << Vector[x * scale, y * scale, z * scale]
+          samples << CGLM::Vec3[x * scale, y * scale, z * scale]
         end
         samples
       end

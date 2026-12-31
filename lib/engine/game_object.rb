@@ -1,4 +1,4 @@
-require "matrix"
+require "cglm_bindings"
 
 module Engine
   class GameObject
@@ -18,9 +18,9 @@ module Engine
     def awake
       # Set defaults
       @name ||= "Game Object"
-      @pos ||= Vector[0, 0, 0]
-      @rotation ||= Vector[0, 0, 0]
-      @scale ||= Vector[1, 1, 1]
+      @pos ||= CGLM::Vec3[0, 0, 0]
+      @rotation ||= CGLM::Vec3[0, 0, 0]
+      @scale ||= CGLM::Vec3[1, 1, 1]
       @local_version ||= 0
       @cached_world_version ||= nil
       @created_at ||= Time.now
@@ -30,7 +30,7 @@ module Engine
       @rotation_quaternion = Quaternion.from_euler(@rotation)
 
       # Normalize pos to ensure 3 components
-      @pos = Vector[@pos[0], @pos[1], @pos[2] || 0]
+      @pos = CGLM::Vec3[@pos[0], @pos[1], @pos[2] || 0]
 
       # Split components by type (handles both .create with mixed array and deserialization with separate arrays)
       all_components = (@components || []) + (@renderers || []) + (@ui_renderers || [])
@@ -50,7 +50,7 @@ module Engine
 
     def normalize_rotation(rotation)
       if rotation.is_a?(Numeric)
-        Vector[0, 0, rotation]
+        CGLM::Vec3[0, 0, rotation]
       elsif rotation.is_a?(Quaternion)
         rotation.to_euler
       else
@@ -124,7 +124,7 @@ module Engine
     end
 
     def x=(value)
-      @pos = Vector[value, y, z]
+      @pos = CGLM::Vec3[value, y, z]
       @local_version += 1
     end
 
@@ -133,7 +133,7 @@ module Engine
     end
 
     def y=(value)
-      @pos = Vector[x, value, z]
+      @pos = CGLM::Vec3[x, value, z]
       @local_version += 1
     end
 
@@ -142,13 +142,13 @@ module Engine
     end
 
     def z=(value)
-      @pos = Vector[x, y, value]
+      @pos = CGLM::Vec3[x, y, value]
       @local_version += 1
     end
 
     def world_pos
       m = model_matrix
-      @cached_world_pos ||= Vector[m[3, 0], m[3, 1], m[3, 2]]
+      @cached_world_pos ||= CGLM::Vec3[m[0, 3], m[1, 3], m[2, 3]]
     end
 
     def world_rotation
@@ -157,19 +157,15 @@ module Engine
     end
 
     def local_to_world_coordinate(local)
-      local_x4 = Matrix[[local[0], local[1], local[2], 1.0]]
-      world = local_x4 * model_matrix
-      Vector[world[0, 0], world[0, 1], world[0, 2]]
+      model_matrix.transform_point(local)
     end
 
     def world_to_local_coordinate(world)
-      world_x4 = Matrix[[world[0], world[1], world[2], 1.0]]
-      local = world_x4 * model_matrix.inverse
-      Vector[local[0, 0], local[0, 1], local[0, 2]]
+      model_matrix.inverse.transform_point(world)
     end
 
     def local_to_world_direction(local)
-      local_to_world_coordinate(local) - world_pos
+      model_matrix.transform_direction(local)
     end
 
     def rotate_around(axis, angle)
@@ -208,18 +204,18 @@ module Engine
       sin_y = Math.sin(rot[1])
       sin_z = Math.sin(rot[2])
 
-      Matrix[
-        [scale[0] * (cos_y * cos_z), scale[0] * (-cos_y * sin_z), scale[0] * sin_y, 0],
-        [scale[1] * (cos_x * sin_z + sin_x * sin_y * cos_z), scale[1] * (cos_x * cos_z - sin_x * sin_y * sin_z), scale[1] * -sin_x * cos_y, 0],
-        [scale[2] * (sin_x * sin_z - cos_x * sin_y * cos_z), scale[2] * (sin_x * cos_z + cos_x * sin_y * sin_z), scale[2] * cos_x * cos_y, 0],
-        [x, y, z, 1]
-      ]
+      CGLM::Mat4.new([
+        scale[0] * (cos_y * cos_z), scale[0] * (-cos_y * sin_z), scale[0] * sin_y, 0.0,
+        scale[1] * (cos_x * sin_z + sin_x * sin_y * cos_z), scale[1] * (cos_x * cos_z - sin_x * sin_y * sin_z), scale[1] * -sin_x * cos_y, 0.0,
+        scale[2] * (sin_x * sin_z - cos_x * sin_y * cos_z), scale[2] * (sin_x * cos_z + cos_x * sin_y * sin_z), scale[2] * cos_x * cos_y, 0.0,
+        x, y, z, 1.0
+      ])
     end
 
     private def compute_world_matrix
       local = compute_local_matrix
       if parent
-        local * parent.model_matrix
+        parent.model_matrix * local
       else
         local
       end
@@ -260,17 +256,17 @@ module Engine
 
     def up
       model_matrix
-      @cached_up ||= local_to_world_direction(Vector[0, 1, 0])
+      @cached_up ||= local_to_world_direction(CGLM::Vec3[0, 1, 0])
     end
 
     def right
       model_matrix
-      @cached_right ||= local_to_world_direction(Vector[1, 0, 0])
+      @cached_right ||= local_to_world_direction(CGLM::Vec3[1, 0, 0])
     end
 
     def forward
       model_matrix
-      @cached_forward ||= local_to_world_direction(Vector[0, 0, 1])
+      @cached_forward ||= local_to_world_direction(CGLM::Vec3[0, 0, 1])
     end
 
     def self.destroy_all

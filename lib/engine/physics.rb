@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require "matrix"
+require "cglm_bindings"
 require "box3d_bindings"
 require_relative "physics/type_conversion"
 
-# Physics uses Matrix::Vector values at the Box3D boundary; Box3D's :matrix
-# adapter accepts and returns Vector instances and rejects arrays.
-Box3D.configure { |config| config.vector_adapter = :matrix }
+# Physics uses CGLM math values at the Box3D boundary; Box3D's :cglm adapter
+# accepts and returns CGLM::Vec3 vectors and CGLM::Quat quaternions.
+Box3D.configure { |config| config.vector_adapter = :cglm }
 
 module Engine
   module Physics
@@ -26,7 +26,7 @@ module Engine
     ROTATION_TOLERANCE = 1e-4
 
     @world = nil
-    @gravity = Vector[0.0, -9.81, 0.0]
+    @gravity = CGLM::Vec3[0.0, -9.81, 0.0]
     @sub_steps = 4
     @entries = {}
     @shape_owners = {}
@@ -73,7 +73,7 @@ module Engine
       def reset!
         cleanup_world
         @world = nil
-        @gravity = Vector[0.0, -9.81, 0.0]
+        @gravity = CGLM::Vec3[0.0, -9.81, 0.0]
         @sub_steps = 4
         @entries = {}
         @shape_owners = {}

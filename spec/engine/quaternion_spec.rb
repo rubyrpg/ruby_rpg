@@ -29,34 +29,34 @@ describe Engine::Quaternion do
   describe '#to_euler' do
     it 'converts the identity quaternion to euler' do
       quaternion = described_class.new(1, 0, 0, 0)
-      expect(quaternion.to_euler).to eq(Vector[0, 0, 0])
+      expect(quaternion.to_euler).to eq(CGLM::Vec3[0, 0, 0])
     end
 
     it 'converts a 90 degree rotation around the x axis to euler' do
       quaternion = described_class.new(0.7071068, 0.7071068, 0, 0)
-      expect(quaternion.to_euler).to be_vector(Vector[90, 0, 0])
+      expect(quaternion.to_euler).to be_vector(CGLM::Vec3[90, 0, 0])
     end
 
     it 'converts a 90 degree rotation around the y axis to euler' do
       quaternion = described_class.new(0.7071068, 0, 0.7071068, 0)
 
-      expect(quaternion.to_euler).to be_vector(Vector[0, 90, 0])
+      expect(quaternion.to_euler).to be_vector(CGLM::Vec3[0, 90, 0])
     end
 
     it 'converts a 90 degree rotation around the z axis to euler' do
       quaternion = described_class.new(0.7071068, 0, 0, 0.7071068)
-      expect(quaternion.to_euler).to be_vector(Vector[0, 0, 90])
+      expect(quaternion.to_euler).to be_vector(CGLM::Vec3[0, 0, 90])
     end
 
     it "converts a 45 degree rotation around the arbitrary axis [1, 1, 1] to euler" do
       quaternion = described_class.new(0.9238795, 0.2209424, 0.2209424, 0.2209424)
-      expect(quaternion.to_euler).to be_vector(Vector[21.105870722312776, 30.38974606465104, 21.105870722312776])
+      expect(quaternion.to_euler).to be_vector(CGLM::Vec3[21.105870722312776, 30.38974606465104, 21.105870722312776])
     end
   end
 
   describe ".from_euler" do
     it "creates a quaternion for a rotation about the x axis" do
-      quaternion = described_class.from_euler(Vector[90, 0, 0])
+      quaternion = described_class.from_euler(CGLM::Vec3[90, 0, 0])
 
       expect(quaternion.w).to be_within(0.0001).of(0.7071068)
       expect(quaternion.x).to be_within(0.0001).of(0.7071068)
@@ -65,7 +65,7 @@ describe Engine::Quaternion do
     end
 
     it "creates a quaternion for a rotation about the y axis" do
-      quaternion = described_class.from_euler(Vector[0, 90, 0])
+      quaternion = described_class.from_euler(CGLM::Vec3[0, 90, 0])
 
       expect(quaternion.w).to be_within(0.0001).of(0.7071068)
       expect(quaternion.x).to be_within(0.0001).of(0)
@@ -74,7 +74,7 @@ describe Engine::Quaternion do
     end
 
     it "creates a quaternion for a rotation about the z axis" do
-      quaternion = described_class.from_euler(Vector[0, 0, 90])
+      quaternion = described_class.from_euler(CGLM::Vec3[0, 0, 90])
 
       expect(quaternion.w).to be_within(0.0001).of(0.7071068)
       expect(quaternion.x).to be_within(0.0001).of(0)
@@ -83,7 +83,7 @@ describe Engine::Quaternion do
     end
 
     it "creates a quaternion for a rotation about an arbitrary axis" do
-      quaternion = described_class.from_euler(Vector[10.0, 20.0, 30.0])
+      quaternion = described_class.from_euler(CGLM::Vec3[10.0, 20.0, 30.0])
 
       expect(quaternion.w).to be_within(0.0001).of(0.9437144)
       expect(quaternion.x).to be_within(0.0001).of(0.1276794)
@@ -94,22 +94,22 @@ describe Engine::Quaternion do
 
   describe ".from_angle_axis" do
     it "creates a quaternion for a rotation about the x axis" do
-      quaternion = described_class.from_angle_axis(90, Vector[1, 0, 0])
-      expect(quaternion.to_euler).to be_vector(Vector[90, 0, 0])
+      quaternion = described_class.from_angle_axis(90, CGLM::Vec3[1, 0, 0])
+      expect(quaternion.to_euler).to be_vector(CGLM::Vec3[90, 0, 0])
     end
 
     it "creates a quaternion for a rotation about the y axis" do
-      quaternion = described_class.from_angle_axis(90, Vector[0, 1, 0])
-      expect(quaternion.to_euler).to be_vector(Vector[0, 90, 0])
+      quaternion = described_class.from_angle_axis(90, CGLM::Vec3[0, 1, 0])
+      expect(quaternion.to_euler).to be_vector(CGLM::Vec3[0, 90, 0])
     end
 
     it "creates a quaternion for a rotation about the z axis" do
-      quaternion = described_class.from_angle_axis(90, Vector[0, 0, 1])
-      expect(quaternion.to_euler).to be_vector(Vector[0, 0, 90])
+      quaternion = described_class.from_angle_axis(90, CGLM::Vec3[0, 0, 1])
+      expect(quaternion.to_euler).to be_vector(CGLM::Vec3[0, 0, 90])
     end
 
     it "creates a rotation about an arbitrary axis" do
-      quaternion = described_class.from_angle_axis(90, Vector[1, 1, 1])
+      quaternion = described_class.from_angle_axis(90, CGLM::Vec3[1, 1, 1])
       expect(quaternion.w).to be_within(0.0001).of(0.7071068)
       expect(quaternion.x).to be_within(0.0001).of(0.4082483)
       expect(quaternion.y).to be_within(0.0001).of(0.4082483)
@@ -148,27 +148,27 @@ describe Engine::Quaternion do
 
   describe "#rotate" do
     it "rotates a vector around the Z axis" do
-      quaternion = described_class.from_euler(Vector[0, 0, 90])
-      result = quaternion.rotate(Vector[1, 0, 0])
+      quaternion = described_class.from_euler(CGLM::Vec3[0, 0, 90])
+      result = quaternion.rotate(CGLM::Vec3[1, 0, 0])
 
-      expect(result).to be_vector(Vector[0, 1, 0])
+      expect(result).to be_vector(CGLM::Vec3[0, 1, 0])
     end
   end
 
   describe "#same_rotation?" do
     it "treats q and -q as the same rotation" do
-      quaternion = described_class.from_euler(Vector[10, 20, 30])
+      quaternion = described_class.from_euler(CGLM::Vec3[10, 20, 30])
       negated = described_class.new(-quaternion.w, -quaternion.x, -quaternion.y, -quaternion.z)
 
       expect(quaternion.same_rotation?(quaternion)).to be(true)
       expect(quaternion.same_rotation?(negated)).to be(true)
-      expect(quaternion.same_rotation?(described_class.from_euler(Vector[0, 0, 0]))).to be(false)
+      expect(quaternion.same_rotation?(described_class.from_euler(CGLM::Vec3[0, 0, 0]))).to be(false)
     end
   end
 
   describe "basis conversions" do
     it "round-trips a quaternion through its basis" do
-      quaternion = described_class.from_euler(Vector[30, 45, 60])
+      quaternion = described_class.from_euler(CGLM::Vec3[30, 45, 60])
       x_axis, y_axis, z_axis = quaternion.basis
       rebuilt = described_class.from_basis(x_axis, y_axis, z_axis)
 
@@ -179,22 +179,22 @@ describe Engine::Quaternion do
 
   describe "when converting to and from euler angles" do
     it "keeps basis rotations the same" do
-      expect(described_class.from_euler(Vector[0, 0, 0]).to_euler).to be_vector(Vector[0, 0, 0])
-      expect(described_class.from_euler(Vector[40, 0, 0]).to_euler).to be_vector(Vector[40, 0, 0])
-      expect(described_class.from_euler(Vector[0, 50, 0]).to_euler).to be_vector(Vector[0, 50, 0])
-      expect(described_class.from_euler(Vector[0, 0, 60]).to_euler).to be_vector(Vector[0, 0, 60])
+      expect(described_class.from_euler(CGLM::Vec3[0, 0, 0]).to_euler).to be_vector(CGLM::Vec3[0, 0, 0])
+      expect(described_class.from_euler(CGLM::Vec3[40, 0, 0]).to_euler).to be_vector(CGLM::Vec3[40, 0, 0])
+      expect(described_class.from_euler(CGLM::Vec3[0, 50, 0]).to_euler).to be_vector(CGLM::Vec3[0, 50, 0])
+      expect(described_class.from_euler(CGLM::Vec3[0, 0, 60]).to_euler).to be_vector(CGLM::Vec3[0, 0, 60])
     end
 
     it "converts a rotation about the x and y axes" do
-      expect(described_class.from_euler(Vector[10, 20, 0]).to_euler).to be_vector(Vector[10, 20, 0])
+      expect(described_class.from_euler(CGLM::Vec3[10, 20, 0]).to_euler).to be_vector(CGLM::Vec3[10, 20, 0])
     end
 
     it "converts a rotation about the x and z axes" do
-      expect(described_class.from_euler(Vector[10, 0, 30]).to_euler).to be_vector(Vector[10, 0, 30])
+      expect(described_class.from_euler(CGLM::Vec3[10, 0, 30]).to_euler).to be_vector(CGLM::Vec3[10, 0, 30])
     end
 
     it "converts a rotation about the y and z axes" do
-      expect(described_class.from_euler(Vector[0, 20, 30]).to_euler).to be_vector(Vector[0, 20, 30])
+      expect(described_class.from_euler(CGLM::Vec3[0, 20, 30]).to_euler).to be_vector(CGLM::Vec3[0, 20, 30])
     end
   end
 end

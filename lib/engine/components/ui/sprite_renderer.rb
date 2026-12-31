@@ -37,18 +37,18 @@ module Engine::Components
 
       def set_material_per_frame_data
         set_camera_matrix
-        material.set_mat4("model", Matrix.identity(4))
+        material.set_mat4("model", CGLM::Mat4.identity)
         material.update_shader
       end
 
       def set_camera_matrix
         # Y-down coordinate system: (0,0) at top-left, Y increases downward
-        camera_matrix = Matrix[
-          [2.0 / Engine::Window.framebuffer_width, 0, 0, 0],
-          [0, -2.0 / Engine::Window.framebuffer_height, 0, 0],
-          [0, 0, 1, 0],
-          [-1, 1, 0, 1]
-        ]
+        camera_matrix = CGLM::Mat4.new([
+          2.0 / Engine::Window.framebuffer_width, 0.0, 0.0, 0.0,
+          0.0, -2.0 / Engine::Window.framebuffer_height, 0.0, 0.0,
+          0.0, 0.0, 1.0, 0.0,
+          -1.0, 1.0, 0.0, 1.0
+        ])
         material.set_mat4("camera", camera_matrix)
       end
 

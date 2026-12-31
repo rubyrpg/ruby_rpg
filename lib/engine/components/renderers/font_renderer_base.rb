@@ -8,7 +8,7 @@ module Engine::Components
 
     def awake
       @mesh = Engine::PolygonMesh.new(
-        [Vector[-0.5, 0.5], Vector[0.5, 0.5], Vector[0.5, -0.5], Vector[-0.5, -0.5]],
+        [CGLM::Vec2[-0.5, 0.5], CGLM::Vec2[0.5, 0.5], CGLM::Vec2[0.5, -0.5], CGLM::Vec2[-0.5, -0.5]],
         [[0, 0], [1, 0], [1, 1], [0, 1]]
       )
       @texture = @font.texture.texture

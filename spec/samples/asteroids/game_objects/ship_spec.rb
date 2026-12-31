@@ -13,10 +13,10 @@ describe Asteroids::Ship, :system do
     it "renders the ship" do
       within_game_context(load_path: "./samples/asteroids") do
         at(0) do
-          Asteroids::Ship.create(Vector[100, 100], 90)
+          Asteroids::Ship.create(CGLM::Vec3[100, 100], 90)
           Engine::GameObject.create(
             name: "Camera",
-            pos: Vector[800/2, 600/2, 0],
+            pos: CGLM::Vec3[800/2, 600/2, 0],
             components: [
               Engine::Components::OrthographicCamera.create(
                 width: 800, height: 600, far: 1000

@@ -22,8 +22,7 @@ module Rendering
 
     def add_instance(mesh_renderer)
       @mesh_renderers << mesh_renderer
-      floats = mesh_renderer.game_object.model_matrix.to_a.flatten
-      @packed_data << floats.pack('F*')
+      @packed_data << mesh_renderer.game_object.model_matrix.to_bytes
     end
 
     def remove_instance(mesh_renderer)
@@ -36,9 +35,8 @@ module Rendering
 
     def update_instance(mesh_renderer)
       index = @mesh_renderers.index(mesh_renderer)
-      floats = mesh_renderer.game_object.model_matrix.to_a.flatten
       byte_offset = index * BYTES_PER_MATRIX
-      @packed_data[byte_offset, BYTES_PER_MATRIX] = floats.pack('F*')
+      mesh_renderer.game_object.model_matrix.write_into(@packed_data, byte_offset)
     end
 
     def draw_all

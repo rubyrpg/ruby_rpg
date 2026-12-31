@@ -7,7 +7,7 @@ module Asteroids
     end
 
     def update(delta_time)
-      direction = game_object.local_to_world_direction(Vector[0, 1, 0]).normalize
+      direction = game_object.local_to_world_direction(CGLM::Vec3[0, 1, 0]).normalize
       game_object.pos += direction * @drift * delta_time
     end
   end

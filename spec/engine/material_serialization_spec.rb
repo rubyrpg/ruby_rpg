@@ -20,7 +20,7 @@ describe "Material serialization" do
     material.instance_variable_set(:@shader, mock_shader)
     material.instance_variable_set(:@floats, { "roughness" => 0.5 })
     material.instance_variable_set(:@ints, { "mode" => 1 })
-    material.instance_variable_set(:@vec3s, { "baseColour" => Vector[1.0, 0.5, 0.0] })
+    material.instance_variable_set(:@vec3s, { "baseColour" => CGLM::Vec3[1.0, 0.5, 0.0] })
     material.instance_variable_set(:@textures, { "image" => mock_texture })
     material
   end
@@ -56,11 +56,11 @@ describe "Material serialization" do
       expect(result[:floats][:value]["roughness"]).to eq({ _class: "Float", value: 0.5 })
     end
 
-    it "serializes vec3s with Vector type" do
+    it "serializes vec3s with CGLM::Vec3 type" do
       result = Engine::Serialization::ObjectSerializer.serialize(mock_material)
 
       expect(result[:vec3s][:_class]).to eq("Hash")
-      expect(result[:vec3s][:value]["baseColour"]).to eq({ _class: "Vector", value: [1.0, 0.5, 0.0] })
+      expect(result[:vec3s][:value]["baseColour"]).to eq({ _class: "CGLM::Vec3", value: [1.0, 0.5, 0.0] })
     end
   end
 end

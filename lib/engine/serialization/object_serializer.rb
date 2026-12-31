@@ -7,6 +7,9 @@ module Engine
 
       UnresolvedRef = Struct.new(:uuid, :class_name)
 
+      VECTOR_CLASSES = [CGLM::Vec2, CGLM::Vec3, CGLM::Vec4].freeze
+      MATRIX_CLASSES = [CGLM::Mat2, CGLM::Mat3, CGLM::Mat4].freeze
+
       class << self
         def serialize(obj)
           result = {
@@ -49,10 +52,10 @@ module Engine
             { _class: "Array", value: value.map { |v| serialize_value(v) } }
           elsif value.is_a?(Symbol)
             { _class: "Symbol", value: value.to_s }
-          elsif value.is_a?(Vector)
-            { _class: "Vector", value: value.to_a }
-          elsif value.is_a?(Matrix)
-            { _class: "Matrix", value: value.to_a }
+          elsif VECTOR_CLASSES.any? { |klass| value.is_a?(klass) }
+            { _class: value.class.name, value: value.to_a }
+          elsif MATRIX_CLASSES.any? { |klass| value.is_a?(klass) }
+            { _class: value.class.name, value: value.to_a }
           elsif value.is_a?(Engine::Quaternion)
             { _class: "Engine::Quaternion", value: [value.w, value.x, value.y, value.z] }
           else
@@ -72,9 +75,34 @@ module Engine
           elsif class_name == "Symbol"
             data[:value].to_sym
           elsif class_name == "Vector"
-            Vector[*data[:value]]
+            # Legacy serialized Vector representation; infer dimension from arity.
+            case data[:value].length
+            when 2 then CGLM::Vec2[*data[:value]]
+            when 3 then CGLM::Vec3[*data[:value]]
+            when 4 then CGLM::Vec4[*data[:value]]
+            else
+              raise ArgumentError, "Unsupported legacy Vector length: #{data[:value].length}"
+            end
           elsif class_name == "Matrix"
-            Matrix[*data[:value]]
+            # Legacy serialized Matrix representation (nested rows, transposed
+            # relative to column-major CGLM matrices).
+            rows = data[:value]
+            flat = rows.flatten
+            case rows.length
+            when 2 then CGLM::Mat2.new(flat)
+            when 3 then CGLM::Mat3.new(flat)
+            when 4 then CGLM::Mat4.new(flat)
+            else
+              raise ArgumentError, "Unsupported legacy Matrix size: #{rows.length}x#{rows.first&.length}"
+            end
+          elsif (klass = VECTOR_CLASSES.find { |candidate| candidate.name == class_name })
+            case class_name
+            when "CGLM::Vec2" then CGLM::Vec2[*data[:value]]
+            when "CGLM::Vec3" then CGLM::Vec3[*data[:value]]
+            when "CGLM::Vec4" then CGLM::Vec4[*data[:value]]
+            end
+          elsif (klass = MATRIX_CLASSES.find { |candidate| candidate.name == class_name })
+            klass.new(data[:value])
           elsif class_name == "Engine::Quaternion"
             Engine::Quaternion.new(*data[:value])
           elsif class_name == "Hash"

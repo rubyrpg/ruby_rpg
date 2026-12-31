@@ -25,7 +25,7 @@ module Engine
         def create_box3d_shape(body, relative_position, relative_rotation)
           center = body_local_center(relative_position, relative_rotation)
           half_segment = (@height / 2.0) - @radius
-          axis = relative_rotation.rotate(Vector[0, half_segment, 0])
+          axis = relative_rotation.rotate(CGLM::Vec3[0, half_segment, 0])
           center1 = center - axis
           center2 = center + axis
 

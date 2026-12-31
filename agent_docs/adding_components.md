@@ -34,7 +34,7 @@ end
 ```ruby
 obj = GameObject.create(
   name: "player",
-  pos: Vector[0, 0, 0],
+  pos: CGLM::Vec3[0, 0, 0],
   components: [MyComponent.create(speed: 10, health: 100)]
 )
 ```

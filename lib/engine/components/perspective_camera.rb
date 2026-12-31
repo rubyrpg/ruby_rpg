@@ -17,27 +17,10 @@ module Engine::Components
     end
 
     def matrix
-      @matrix ||=
-        begin
-          right = game_object.right
-          up = game_object.up
-          forward = game_object.forward
-          world_pos = game_object.world_pos
-
-          transformation_matrix = Matrix[
-            [right[0], right[1], right[2], -right.dot(world_pos)],
-            [up[0], up[1], up[2], -up.dot(world_pos)],
-            [forward[0], forward[1], forward[2], -forward.dot(world_pos)],
-            [0, 0, 0, 1]
-          ]
-
-          (projection * transformation_matrix).transpose
-        end
+      @matrix ||= projection * view_matrix
     end
 
     def inverse_vp_matrix
-      # matrix is already transposed for OpenGL column-major format
-      # inverse of A^T is (A^-1)^T, so matrix.inverse gives us the inverse in column-major
       @inverse_vp_matrix ||= matrix.inverse
     end
 
@@ -51,17 +34,12 @@ module Engine::Components
     end
 
     def view_matrix
-      right = game_object.right
-      up = game_object.up
-      forward = game_object.forward
-      world_pos = game_object.world_pos
-
-      Matrix[
-        [right[0], right[1], right[2], -right.dot(world_pos)],
-        [up[0], up[1], up[2], -up.dot(world_pos)],
-        [forward[0], forward[1], forward[2], -forward.dot(world_pos)],
-        [0, 0, 0, 1]
-      ].transpose
+      view_matrix_from_basis(
+        game_object.right,
+        game_object.up,
+        game_object.forward,
+        game_object.world_pos
+      )
     end
 
     def update(delta_time)

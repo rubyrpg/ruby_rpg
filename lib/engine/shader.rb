@@ -156,10 +156,12 @@ module Engine
     end
 
     def set_vec3(name, vec)
-      vector = if vec.is_a?(Vector)
+      vector = if vec.is_a?(CGLM::Vec3)
                  vec
+               elsif vec.is_a?(Hash)
+                 CGLM::Vec3[vec[:r], vec[:g], vec[:b]]
                else
-                 Vector[vec[:r], vec[:g], vec[:b]]
+                 CGLM::Vec3[vec[0], vec[1], vec[2]]
                end
       cache_key = [vector[0], vector[1], vector[2]]
       return if @uniform_cache[name] == cache_key
@@ -176,13 +178,7 @@ module Engine
     def set_mat4(name, mat)
       return if @uniform_cache[name] == mat
       @uniform_cache[name] = mat
-      mat_array = [
-        mat[0, 0], mat[0, 1], mat[0, 2], mat[0, 3],
-        mat[1, 0], mat[1, 1], mat[1, 2], mat[1, 3],
-        mat[2, 0], mat[2, 1], mat[2, 2], mat[2, 3],
-        mat[3, 0], mat[3, 1], mat[3, 2], mat[3, 3]
-      ]
-      Engine::GL.UniformMatrix4fv(uniform_location(name), 1, Engine::GL::FALSE, mat_array.pack('F*'))
+      Engine::GL.UniformMatrix4fv(uniform_location(name), 1, Engine::GL::FALSE, mat.to_bytes)
     end
 
     def set_int(name, int)
