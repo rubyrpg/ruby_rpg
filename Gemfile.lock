@@ -2,7 +2,7 @@ PATH
   remote: .
   specs:
     ruby_rpg (0.1.17)
-      box3d_bindings (~> 0.3.0)
+      box3d_bindings (~> 0.4.0)
       chunky_png (~> 1.4)
       concurrent-ruby
       fiddle
@@ -14,11 +14,11 @@ PATH
 GEM
   remote: https://rubygems.org/
   specs:
-    box3d_bindings (0.3.0)
+    box3d_bindings (0.4.0)
     chunky_png (1.4.0)
     coderay (1.1.3)
     concurrent-ruby (1.3.8)
-    csv (3.3.8)
+    csv (3.4.0)
     diff-lcs (1.6.2)
     fiddle (1.1.9)
     io-console (0.9.6)
@@ -39,22 +39,22 @@ GEM
       rake
     reline (0.8.0)
       io-console (~> 0.9)
-    rmagick (7.3.1)
+    rmagick (7.4.0)
       observer (~> 0.1)
       pkg-config (~> 1.4)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)
       rspec-mocks (~> 3.13.0)
-    rspec-core (3.13.7)
+    rspec-core (3.13.8)
       rspec-support (~> 3.13.0)
-    rspec-expectations (3.13.6)
+    rspec-expectations (3.13.7)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-mocks (3.13.9)
+    rspec-mocks (3.13.10)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-support (3.13.8)
+    rspec-support (3.13.9)
 
 PLATFORMS
   ruby
