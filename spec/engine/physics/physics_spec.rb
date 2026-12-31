@@ -3,17 +3,20 @@
 describe Engine::Physics do
   describe "configuration" do
     it "has Box3D SI defaults" do
+      expect(Box3D.config.vector_adapter).to eq(:matrix)
       expect(described_class.gravity).to be_vector(Vector[0, -9.81, 0])
       expect(described_class.sub_steps).to eq(4)
+      expect(described_class.world.gravity).to be_a(Vector)
+      expect(described_class.world.gravity).to be_vector(Vector[0, -9.81, 0])
     end
 
     it "configures gravity before and after the world is created" do
       described_class.gravity = Vector[0, -5, 0]
-      expect(Vector[*described_class.world.gravity]).to be_vector(Vector[0, -5, 0])
+      expect(described_class.world.gravity).to be_vector(Vector[0, -5, 0])
 
       described_class.gravity = [1, 2, 3]
       expect(described_class.gravity).to be_vector(Vector[1, 2, 3])
-      expect(Vector[*described_class.world.gravity]).to be_vector(Vector[1, 2, 3])
+      expect(described_class.world.gravity).to be_vector(Vector[1, 2, 3])
     end
 
     it "validates gravity and sub-steps" do

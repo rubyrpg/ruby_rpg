@@ -1,7 +1,12 @@
 # frozen_string_literal: true
 
+require "matrix"
 require "box3d_bindings"
 require_relative "physics/type_conversion"
+
+# Physics uses Matrix::Vector values at the Box3D boundary; Box3D's :matrix
+# adapter accepts and returns Vector instances and rejects arrays.
+Box3D.configure { |config| config.vector_adapter = :matrix }
 
 module Engine
   module Physics

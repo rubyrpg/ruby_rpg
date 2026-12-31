@@ -24,10 +24,10 @@ module Engine
         Vector[coords[0].to_f, coords[1].to_f, coords[2].to_f]
       end
 
-      # Returns value unchanged when Box3D can consume it directly (a 3-element
-      # Vector or Array of Floats/Integers); otherwise normalizes it via vector.
+      # Returns value unchanged when it is already a valid Box3D input Vector;
+      # otherwise normalizes it (including arrays) via vector.
       def input_vector(value)
-        if (value.is_a?(Vector) || value.is_a?(Array)) &&
+        if value.is_a?(Vector) &&
            value.size == 3 &&
            (value[0].is_a?(Float) || value[0].is_a?(Integer)) &&
            (value[1].is_a?(Float) || value[1].is_a?(Integer)) &&
