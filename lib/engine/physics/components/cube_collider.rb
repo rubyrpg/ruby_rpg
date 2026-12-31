@@ -9,7 +9,7 @@ module Engine
         private
 
         def normalize_geometry
-          @half_extents = TypeConversion.vector(@half_extents || [0.5, 0.5, 0.5])
+          @half_extents = TypeConversion.vector(@half_extents || Vector[0.5, 0.5, 0.5])
           @rotation = Engine::Quaternion.new(1, 0, 0, 0) if @rotation.nil?
         end
 

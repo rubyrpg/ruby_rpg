@@ -6,26 +6,17 @@ module Engine
       module_function
 
       def vector(value)
-        coords =
-          if value.is_a?(Vector) || value.is_a?(Array)
-            value
-          elsif value.respond_to?(:to_a)
-            value.to_a
-          else
-            value
-          end
-
-        unless (coords.is_a?(Vector) || coords.is_a?(Array)) &&
-               coords.size == 3 &&
-               coords[0].is_a?(Numeric) && coords[1].is_a?(Numeric) && coords[2].is_a?(Numeric)
-          raise ArgumentError, "Expected a 3-component numeric vector, got #{value.inspect}"
+        unless value.is_a?(Vector) &&
+               value.size == 3 &&
+               value[0].is_a?(Numeric) && value[1].is_a?(Numeric) && value[2].is_a?(Numeric)
+          raise ArgumentError, "Expected a 3-component numeric Vector, got #{value.inspect}"
         end
 
-        Vector[coords[0].to_f, coords[1].to_f, coords[2].to_f]
+        Vector[value[0].to_f, value[1].to_f, value[2].to_f]
       end
 
       # Returns value unchanged when it is already a valid Box3D input Vector;
-      # otherwise normalizes it (including arrays) via vector.
+      # otherwise normalizes it via vector.
       def input_vector(value)
         if value.is_a?(Vector) &&
            value.size == 3 &&

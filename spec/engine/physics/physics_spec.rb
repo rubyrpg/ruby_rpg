@@ -14,19 +14,20 @@ describe Engine::Physics do
       described_class.gravity = Vector[0, -5, 0]
       expect(described_class.world.gravity).to be_vector(Vector[0, -5, 0])
 
-      described_class.gravity = [1, 2, 3]
+      described_class.gravity = Vector[1, 2, 3]
       expect(described_class.gravity).to be_vector(Vector[1, 2, 3])
       expect(described_class.world.gravity).to be_vector(Vector[1, 2, 3])
     end
 
     it "validates gravity and sub-steps" do
+      expect { described_class.gravity = [1, 2, 3] }.to raise_error(ArgumentError)
       expect { described_class.gravity = [0, -9.81] }.to raise_error(ArgumentError)
       expect { described_class.sub_steps = 0 }.to raise_error(ArgumentError)
       expect { described_class.sub_steps = 2.5 }.to raise_error(ArgumentError)
     end
 
     it "resets configuration and destroys the world" do
-      described_class.gravity = [0, -5, 0]
+      described_class.gravity = Vector[0, -5, 0]
       described_class.sub_steps = 2
       old_world = described_class.world
 
@@ -45,7 +46,7 @@ describe Engine::Physics do
     end
 
     it "lets a dynamic sphere fall and settle on a static floor" do
-      described_class.gravity = [0, -10, 0]
+      described_class.gravity = Vector[0, -10, 0]
       floor = Engine::GameObject.create(components: [
         Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
       ])
@@ -63,7 +64,7 @@ describe Engine::Physics do
     end
 
     it "writes simulated rotation back to the GameObject" do
-      described_class.gravity = [0, 0, 0]
+      described_class.gravity = Vector[0, 0, 0]
       rigidbody = Engine::Physics::Components::Rigidbody.create(
         angular_velocity: Vector[0, 0, 1],
         gravity_scale: 0.0
@@ -86,7 +87,7 @@ describe Engine::Physics do
     end
 
     it "synchronises a rigidbody parented to a non-physics object" do
-      described_class.gravity = [0, 0, 0]
+      described_class.gravity = Vector[0, 0, 0]
       parent = Engine::GameObject.create(pos: Vector[10, 0, 0], rotation: Vector[0, 0, 90])
       rigidbody = Engine::Physics::Components::Rigidbody.create(linear_velocity: Vector[0, 1, 0], gravity_scale: 0.0)
       child = Engine::GameObject.create(parent: parent, pos: Vector[1, 0, 0], components: [
@@ -101,7 +102,7 @@ describe Engine::Physics do
     end
 
     it "detects external transform changes and teleports the body" do
-      described_class.gravity = [0, 0, 0]
+      described_class.gravity = Vector[0, 0, 0]
       rigidbody = Engine::Physics::Components::Rigidbody.create
       sphere = Engine::GameObject.create(pos: Vector[0, 0, 0], components: [
         rigidbody,
@@ -377,11 +378,11 @@ describe Engine::Physics do
       expect(hit.collider).to eq(floor_collider)
     end
 
-    it "accepts arrays for ray vectors and returns Vector hit fields" do
+    it "returns Vector hit fields" do
       floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[10, 0.5, 10])
       Engine::GameObject.create(components: [floor_collider])
 
-      hit = described_class.cast_ray([0, 5, 0], [0, -10, 0])
+      hit = described_class.cast_ray(Vector[0, 5, 0], Vector[0, -10, 0])
 
       expect(hit.point).to be_a(Vector)
       expect(hit.normal).to be_a(Vector)
@@ -394,6 +395,8 @@ describe Engine::Physics do
       expect { described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0], max_distance: 0) }.to raise_error(ArgumentError)
       expect { described_class.cast_ray(Vector[0, 5], Vector[0, -10, 0]) }.to raise_error(ArgumentError)
       expect { described_class.cast_ray(Vector[0, 5, 0], Vector[0, 0, 0]) }.to raise_error(ArgumentError)
+      expect { described_class.cast_ray([0, 5, 0], [0, -10, 0]) }.to raise_error(ArgumentError)
+      expect { described_class.raycast([0, 5, 0], [0, -1, 0]) }.to raise_error(ArgumentError)
     end
   end
 end

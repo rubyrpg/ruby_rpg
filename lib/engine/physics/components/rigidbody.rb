@@ -11,8 +11,8 @@ module Engine
 
         def awake
           @body_type = normalise_body_type(@body_type || :dynamic)
-          @linear_velocity = TypeConversion.vector(@linear_velocity || [0, 0, 0])
-          @angular_velocity = TypeConversion.vector(@angular_velocity || [0, 0, 0])
+          @linear_velocity = TypeConversion.vector(@linear_velocity || Vector[0, 0, 0])
+          @angular_velocity = TypeConversion.vector(@angular_velocity || Vector[0, 0, 0])
           @linear_damping = 0.0 if @linear_damping.nil?
           @angular_damping = 0.0 if @angular_damping.nil?
           @gravity_scale = 1.0 if @gravity_scale.nil?
