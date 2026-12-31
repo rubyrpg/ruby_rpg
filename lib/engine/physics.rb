@@ -43,7 +43,7 @@ module Engine
       end
 
       def gravity=(value)
-        @gravity = TypeConversion.vector(value)
+        @gravity = value
         @world.gravity = @gravity if @world&.valid?
       end
 
@@ -112,24 +112,17 @@ module Engine
           raise ArgumentError, "max_distance must be positive, got #{max_distance.inspect}"
         end
 
-        direction_vector = TypeConversion.vector(direction)
-        if direction_vector.magnitude <= 0.0
+        if direction.magnitude <= 0.0
           raise ArgumentError, "direction must be non-zero"
         end
 
-        translation = direction_vector.normalize * max_distance
+        translation = direction.normalize * max_distance
         cast_ray(origin, translation, mask_bits: mask_bits, category_bits: category_bits)
       end
 
       def cast_ray(origin, translation, mask_bits: nil, category_bits: nil)
-        origin = TypeConversion.input_vector(origin)
-        translation = TypeConversion.input_vector(translation)
-
-        tx = translation[0]
-        ty = translation[1]
-        tz = translation[2]
-        length_squared = tx * tx + ty * ty + tz * tz
-        raise ArgumentError, "translation must be non-zero" if length_squared <= 0.0
+        length = translation.magnitude
+        raise ArgumentError, "translation must be non-zero" if length <= 0.0
 
         return nil unless @world&.valid?
         return nil if @entries.empty?
@@ -144,7 +137,7 @@ module Engine
           point: point,
           normal: normal,
           fraction: fraction,
-          distance: fraction * Math.sqrt(length_squared)
+          distance: fraction * length
         )
       end
 

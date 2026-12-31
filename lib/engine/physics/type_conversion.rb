@@ -5,30 +5,6 @@ module Engine
     module TypeConversion
       module_function
 
-      def vector(value)
-        unless value.is_a?(Vector) &&
-               value.size == 3 &&
-               value[0].is_a?(Numeric) && value[1].is_a?(Numeric) && value[2].is_a?(Numeric)
-          raise ArgumentError, "Expected a 3-component numeric Vector, got #{value.inspect}"
-        end
-
-        Vector[value[0].to_f, value[1].to_f, value[2].to_f]
-      end
-
-      # Returns value unchanged when it is already a valid Box3D input Vector;
-      # otherwise normalizes it via vector.
-      def input_vector(value)
-        if value.is_a?(Vector) &&
-           value.size == 3 &&
-           (value[0].is_a?(Float) || value[0].is_a?(Integer)) &&
-           (value[1].is_a?(Float) || value[1].is_a?(Integer)) &&
-           (value[2].is_a?(Float) || value[2].is_a?(Integer))
-          return value
-        end
-
-        vector(value)
-      end
-
       def quaternion(value)
         coords = value.respond_to?(:to_a) ? value.to_a : value
         unless coords.is_a?(Array) && coords.length == 4 && coords.all? { |c| c.is_a?(Numeric) }

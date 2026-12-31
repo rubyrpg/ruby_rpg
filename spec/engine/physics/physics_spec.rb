@@ -19,9 +19,7 @@ describe Engine::Physics do
       expect(described_class.world.gravity).to be_vector(Vector[1, 2, 3])
     end
 
-    it "validates gravity and sub-steps" do
-      expect { described_class.gravity = [1, 2, 3] }.to raise_error(ArgumentError)
-      expect { described_class.gravity = [0, -9.81] }.to raise_error(ArgumentError)
+    it "validates sub-steps" do
       expect { described_class.sub_steps = 0 }.to raise_error(ArgumentError)
       expect { described_class.sub_steps = 2.5 }.to raise_error(ArgumentError)
     end
@@ -393,10 +391,7 @@ describe Engine::Physics do
     it "validates ray arguments" do
       expect { described_class.raycast(Vector[0, 5, 0], Vector[0, 0, 0]) }.to raise_error(ArgumentError)
       expect { described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0], max_distance: 0) }.to raise_error(ArgumentError)
-      expect { described_class.cast_ray(Vector[0, 5], Vector[0, -10, 0]) }.to raise_error(ArgumentError)
       expect { described_class.cast_ray(Vector[0, 5, 0], Vector[0, 0, 0]) }.to raise_error(ArgumentError)
-      expect { described_class.cast_ray([0, 5, 0], [0, -10, 0]) }.to raise_error(ArgumentError)
-      expect { described_class.raycast([0, 5, 0], [0, -1, 0]) }.to raise_error(ArgumentError)
     end
   end
 end
