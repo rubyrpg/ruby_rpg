@@ -11,8 +11,8 @@ module Engine
 
         def awake
           @body_type = normalise_body_type(@body_type || :dynamic)
-          @linear_velocity = TypeConversion.vector(@linear_velocity || [0, 0, 0])
-          @angular_velocity = TypeConversion.vector(@angular_velocity || [0, 0, 0])
+          @linear_velocity ||= Vector[0, 0, 0]
+          @angular_velocity ||= Vector[0, 0, 0]
           @linear_damping = 0.0 if @linear_damping.nil?
           @angular_damping = 0.0 if @angular_damping.nil?
           @gravity_scale = 1.0 if @gravity_scale.nil?
@@ -56,7 +56,7 @@ module Engine
         end
 
         def linear_velocity=(value)
-          @linear_velocity = TypeConversion.vector(value)
+          @linear_velocity = value
           body.linear_velocity = @linear_velocity if body
         end
 
@@ -69,7 +69,7 @@ module Engine
         end
 
         def angular_velocity=(value)
-          @angular_velocity = TypeConversion.vector(value)
+          @angular_velocity = value
           body.angular_velocity = @angular_velocity if body
         end
 
@@ -143,35 +143,35 @@ module Engine
         def apply_force(force, point = nil, wake: true)
           attached_body = body!
           if point
-            attached_body.apply_force(TypeConversion.vector(force), TypeConversion.vector(point), wake: wake)
+            attached_body.apply_force(force, point, wake: wake)
           else
-            attached_body.apply_force_to_center(TypeConversion.vector(force), wake: wake)
+            attached_body.apply_force_to_center(force, wake: wake)
           end
         end
 
         def apply_force_to_center(force, wake: true)
-          body!.apply_force_to_center(TypeConversion.vector(force), wake: wake)
+          body!.apply_force_to_center(force, wake: wake)
         end
 
         def apply_torque(torque)
-          body!.apply_torque(TypeConversion.vector(torque))
+          body!.apply_torque(torque)
         end
 
         def apply_linear_impulse(impulse, point = nil, wake: true)
           attached_body = body!
           if point
-            attached_body.apply_linear_impulse(TypeConversion.vector(impulse), TypeConversion.vector(point), wake: wake)
+            attached_body.apply_linear_impulse(impulse, point, wake: wake)
           else
-            attached_body.apply_linear_impulse_to_center(TypeConversion.vector(impulse), wake: wake)
+            attached_body.apply_linear_impulse_to_center(impulse, wake: wake)
           end
         end
 
         def apply_linear_impulse_to_center(impulse, wake: true)
-          body!.apply_linear_impulse_to_center(TypeConversion.vector(impulse), wake: wake)
+          body!.apply_linear_impulse_to_center(impulse, wake: wake)
         end
 
         def apply_angular_impulse(impulse)
-          body!.apply_angular_impulse(TypeConversion.vector(impulse))
+          body!.apply_angular_impulse(impulse)
         end
 
         def _attach_body(body)

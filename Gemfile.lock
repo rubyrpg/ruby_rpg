@@ -1,8 +1,8 @@
 PATH
   remote: .
   specs:
-    ruby_rpg (0.1.16)
-      box3d_bindings (~> 0.2.0)
+    ruby_rpg (0.1.17)
+      box3d_bindings (~> 0.3.0)
       chunky_png (~> 1.4)
       concurrent-ruby
       fiddle
@@ -14,8 +14,7 @@ PATH
 GEM
   remote: https://rubygems.org/
   specs:
-    box3d_bindings (0.2.0)
-      matrix (~> 0.3)
+    box3d_bindings (0.3.0)
     chunky_png (1.4.0)
     coderay (1.1.3)
     concurrent-ruby (1.3.8)

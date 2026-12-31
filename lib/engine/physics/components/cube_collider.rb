@@ -9,13 +9,13 @@ module Engine
         private
 
         def normalize_geometry
-          @half_extents = TypeConversion.vector(@half_extents || [0.5, 0.5, 0.5])
+          @half_extents ||= Vector[0.5, 0.5, 0.5]
           @rotation = Engine::Quaternion.new(1, 0, 0, 0) if @rotation.nil?
         end
 
         def validate_geometry!
-          unless @half_extents.all? { |extent| extent > 0 }
-            raise ArgumentError, "half_extents must all be positive, got #{@half_extents.to_a.inspect}"
+          unless @half_extents.size == 3 && @half_extents.all? { |extent| extent > 0 }
+            raise ArgumentError, "half_extents must have 3 positive components, got #{@half_extents.to_a.inspect}"
           end
         end
 
