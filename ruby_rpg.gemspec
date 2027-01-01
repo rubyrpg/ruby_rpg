@@ -30,5 +30,5 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency 'logger'
 
   s.bindir = 'bin'
-  s.executables = ['import']
+  s.executables = ['import', 'build']
 end

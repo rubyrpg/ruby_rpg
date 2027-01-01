@@ -12,6 +12,16 @@ You can find docs and guides on the [wiki](https://github.com/rubyrpg/ruby_rpg/w
 For a basic example to get you up off the ground take a look at [hello_ruby_rpg](https://github.com/rubyrpg/hello_ruby_rpg).
 For some more complex examples you can take a look in the samples folder of this repo.
 
+## Building your game
+The `ruby_rpg` gem ships a `build` command (alongside `import`) that packages your game for Windows, Linux and macOS. From your game root:
+
+```bash
+bundle exec build            # package for the current platform into dist/
+bundle exec build workflow   # generate a GitHub Actions workflow that builds all platforms
+```
+
+Configure what to ship and which toolchain versions to use in an optional `ruby_rpg.yml` file. See the [Building Your Game](https://github.com/rubyrpg/ruby_rpg/wiki/Building-Your-Game) wiki page for details.
+
 ## Development Setup
 If you're working on the engine itself, you'll need to compile the native extensions:
 

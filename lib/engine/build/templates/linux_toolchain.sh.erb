@@ -1,0 +1,117 @@
+set -e
+<% if container -%>
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y --no-install-recommends <%= packages.map { |package| shq.call(package) }.join(" ") %>
+<% end -%>
+
+for tool in gcc make curl tar ar; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ruby_rpg build: missing required tool: $tool" >&2; exit 1; }
+done
+
+ROOT=<%= shq.call(root) %>
+WORK="$ROOT/tmp/ruby_rpg_build"
+RUBY_VERSION=<%= shq.call(ruby_version) %>
+mkdir -p "$WORK"
+
+if [ -x "$WORK/ruby-base/bin/ruby" ]; then
+  if ! "$WORK/ruby-base/bin/ruby" -v 2>/dev/null | grep -q "ruby $RUBY_VERSION "; then
+    echo "Cached Ruby in $WORK/ruby-base does not match $RUBY_VERSION; rebuilding"
+    rm -rf "$WORK/ruby-base"
+  fi
+fi
+
+if [ ! -x "$WORK/ruby-base/bin/ruby" ]; then
+  rm -rf "$WORK/ruby-base"
+  SRC="$WORK/ruby-$RUBY_VERSION"
+  rm -rf "$SRC"
+  if [ ! -s "$WORK/ruby-$RUBY_VERSION.tar.gz" ]; then
+    curl -fsSL -o "$WORK/ruby-$RUBY_VERSION.tar.gz" "https://cache.ruby-lang.org/pub/ruby/<%= ruby_series %>/ruby-$RUBY_VERSION.tar.gz"
+  fi
+  tar xzf "$WORK/ruby-$RUBY_VERSION.tar.gz" -C "$WORK"
+  cd "$SRC"
+  ./configure --prefix="$WORK/ruby-base" --enable-load-relative --disable-install-doc
+  make -j"$(nproc 2>/dev/null || echo 1)"
+  make install
+  cd "$ROOT"
+fi
+
+rm -rf "$WORK/dist-ruby"
+cp -a "$WORK/ruby-base" "$WORK/dist-ruby"
+
+unset RUBYOPT RUBYLIB RUBYGEMS_GEMDEPS GEM_HOME GEM_PATH
+for var in $(env | awk -F= '/^(BUNDLE|BUNDLER)[A-Za-z0-9_]*=/ { print $1 }'); do
+  unset "$var"
+done
+
+export PATH="$ROOT/$WORK/dist-ruby/bin:$PATH"
+export BUNDLE_GEMFILE="$ROOT/Gemfile"
+export BUNDLE_WITHOUT="development:test"
+export BUNDLE_IGNORE_CONFIG="true"
+
+cd "$ROOT"
+bundle install
+<% if compile -%>
+gem install rake-compiler --no-document
+rake compile
+<% end -%>
+
+rm -rf "$WORK/linux-libs"
+mkdir -p "$WORK/linux-libs"
+<% unless patterns.empty? -%>
+
+LDCONFIG="$(command -v ldconfig 2>/dev/null || true)"
+if [ -z "$LDCONFIG" ] && [ -x /sbin/ldconfig ]; then
+  LDCONFIG=/sbin/ldconfig
+fi
+if [ -z "$LDCONFIG" ]; then
+  echo "ruby_rpg build: ldconfig not found; cannot locate Linux shared libraries" >&2
+  exit 1
+fi
+
+find_lib() {
+  pat="$1"
+  for arch in "x86-64" ""; do
+    result=$("$LDCONFIG" -p 2>/dev/null | while IFS= read -r line; do
+      case "$line" in *"=> "*) ;; *) continue ;; esac
+      if [ -n "$arch" ]; then
+        case "$line" in *"$arch"*) ;; *) continue ;; esac
+      fi
+      clean=$(printf '%s\n' "$line" | sed 's/^[[:space:]]*//')
+      soname=${clean%% *}
+      case "$soname" in
+        $pat) printf '%s|%s\n' "$soname" "${clean##*=> }"; break ;;
+      esac
+    done)
+    if [ -n "$result" ]; then
+      printf '%s\n' "$result"
+      return 0
+    fi
+  done
+  return 1
+}
+
+<% patterns.each do |pattern| -%>
+if result=$(find_lib <%= shq.call(pattern) %>); then
+  soname=${result%%|*}
+  libpath=${result#*|}
+  cp -L "$libpath" "$WORK/linux-libs/$soname"
+else
+  echo "ruby_rpg build: no shared library matching '<%= pattern %>' found (install its runtime package or adjust linux_libs in ruby_rpg.yml)" >&2
+  exit 1
+fi
+<% end -%>
+<% end -%>
+
+if [ -f /etc/ssl/certs/ca-certificates.crt ]; then
+  cp -L /etc/ssl/certs/ca-certificates.crt "$WORK/linux-libs/ca-certificates.crt"
+else
+  echo "ruby_rpg build: warning: /etc/ssl/certs/ca-certificates.crt not found; TLS certificates will not be bundled" >&2
+fi
+<% if container -%>
+
+chown -R <%= uid %>:<%= gid %> "$WORK"<% include_paths.each do |path| %> "$ROOT/<%= path %>"<% end %>
+if [ -f "$ROOT/Gemfile.lock" ]; then
+  chown <%= uid %>:<%= gid %> "$ROOT/Gemfile.lock"
+fi
+<% end -%>
