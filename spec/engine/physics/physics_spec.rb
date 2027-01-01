@@ -78,7 +78,7 @@ describe Engine::Physics do
       expect(rigidbody.angular_velocity).not_to be_vector(CGLM::Vec3[0, 0, 0])
       expect(
         Engine::Physics::TypeConversion.engine_quaternion_to_physics(game_object.world_rotation).same_rotation?(
-          Engine::Physics::TypeConversion.quaternion(rigidbody.body.rotation),
+          rigidbody.body.rotation,
           1e-3
         )
       ).to be(true)
