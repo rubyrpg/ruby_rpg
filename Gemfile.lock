@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    ruby_rpg (0.1.17)
+    ruby_rpg (0.1.18)
       box3d_bindings (~> 0.4.0)
       cglm_bindings (~> 0.1)
       chunky_png (~> 1.4)
