@@ -2,8 +2,6 @@
 
 module Engine::Components
   class DirectionLight < Engine::Component
-    include Engine::MatrixHelpers
-
     serialize :colour, :cast_shadows, :shadow_distance
 
     attr_reader :colour, :cast_shadows, :shadow_distance
@@ -66,7 +64,7 @@ module Engine::Components
     end
 
     def compute_cache_key
-      camera_pos = Engine::Camera.instance&.position || Vector[0, 0, 0]
+      camera_pos = Engine::Camera.instance&.position || CGLM::Vec3[0, 0, 0]
       light_dir = direction
       [camera_pos[0], camera_pos[1], camera_pos[2],
        light_dir[0], light_dir[1], light_dir[2],
@@ -77,26 +75,26 @@ module Engine::Components
       light_dir = direction
 
       # Center shadow frustum on the main camera's position
-      center = Engine::Camera.instance&.position || Vector[0, 0, 0]
+      center = Engine::Camera.instance&.position || CGLM::Vec3[0, 0, 0]
 
       # Position the light "camera" far back along the light direction from center
       light_pos = center - light_dir * @shadow_distance
 
       # Choose up vector that isn't parallel to light direction
       up = if light_dir[1].abs > 0.9
-        Vector[0, 0, 1]
+        CGLM::Vec3[0, 0, 1]
       else
-        Vector[0, 1, 0]
+        CGLM::Vec3[0, 1, 0]
       end
 
       # Create view matrix looking from light position toward center
-      view_matrix = look_at(light_pos, center, up)
+      view_matrix = CGLM::Mat4.look_at(light_pos, center, up)
 
       # Orthographic projection covering the shadow area
       half_size = @shadow_distance
-      proj_matrix = ortho(-half_size, half_size, -half_size, half_size, 0.1, @shadow_distance * 2)
+      proj_matrix = CGLM::Mat4.ortho(-half_size, half_size, -half_size, half_size, 0.1, @shadow_distance * 2)
 
-      (proj_matrix * view_matrix).transpose
+      proj_matrix * view_matrix
     end
   end
 end

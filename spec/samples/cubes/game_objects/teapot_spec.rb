@@ -14,15 +14,15 @@ describe Cubes::Teapot, :system do
       within_game_context(load_path: "./samples/cubes") do
         at(0) do
           Engine::GameObject.create(
-            name: "Camera", pos: Vector[Engine::Window.framebuffer_width / 2, Engine::Window.framebuffer_height / 2, 1000],
+            name: "Camera", pos: CGLM::Vec3[Engine::Window.framebuffer_width / 2, Engine::Window.framebuffer_height / 2, 1000],
             components: [
               Engine::Components::OrthographicCamera.create(width: Engine::Window.framebuffer_width, height: Engine::Window.framebuffer_height, far: 2000)
             ]
           )
-          Cubes::Teapot.create(Vector[500, 500], Vector[43, 68, 38], 500)
+          Cubes::Teapot.create(CGLM::Vec3[500, 500], CGLM::Vec3[43, 68, 38], 500)
           Engine::GameObject.create(
-            name: "light", pos: Vector[1200, 1200, 100], components: [
-            Engine::Components::PointLight.create(range: 1000, colour: Vector[0.6, 0.6, 0.6])
+            name: "light", pos: CGLM::Vec3[1200, 1200, 100], components: [
+            Engine::Components::PointLight.create(range: 1000, colour: CGLM::Vec3[0.6, 0.6, 0.6])
           ])
         end
         at(1) { check_screenshot(__dir__ + "/teapot_orthographic.png") }
@@ -35,16 +35,16 @@ describe Cubes::Teapot, :system do
     it "renders the teapot" do
       within_game_context(load_path: "./samples/cubes") do
         at(0) do
-          Cubes::Teapot.create(Vector[500, 500], Vector[43, 68, 38], 500)
+          Cubes::Teapot.create(CGLM::Vec3[500, 500], CGLM::Vec3[43, 68, 38], 500)
           Engine::GameObject.create(
-            name: "light", pos: Vector[Engine::Window.framebuffer_width / 2, 500, 100], components: [
+            name: "light", pos: CGLM::Vec3[Engine::Window.framebuffer_width / 2, 500, 100], components: [
             Engine::Components::PointLight.create(
               range: 300,
-              colour: Vector[0.5, 0.5, 0.5],
+              colour: CGLM::Vec3[0.5, 0.5, 0.5],
             )
           ])
           Engine::GameObject.create(
-            name: "Camera", pos: Vector[Engine::Window.framebuffer_width / 2, Engine::Window.framebuffer_height / 2, 1000],
+            name: "Camera", pos: CGLM::Vec3[Engine::Window.framebuffer_width / 2, Engine::Window.framebuffer_height / 2, 1000],
             components: [
               Engine::Components::PerspectiveCamera.create(fov: 45.0, aspect: Engine::Window.framebuffer_width / Engine::Window.framebuffer_height, near: 0.1, far: 2000)
             ]

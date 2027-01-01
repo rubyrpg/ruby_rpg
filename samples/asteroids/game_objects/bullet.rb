@@ -9,7 +9,7 @@ module Asteroids
         name: "Bullet",
         pos: pos,
         rotation: rotation,
-        scale: Vector[BULLET_SIZE, BULLET_SIZE, 1],
+        scale: CGLM::Vec3[BULLET_SIZE, BULLET_SIZE, 1],
         components: [
           Projectile.new,
           ConstantDrift.new(900),

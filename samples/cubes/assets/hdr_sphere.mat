@@ -22,7 +22,7 @@
   :_class: Hash
   :value:
     colour:
-      :_class: Vector
+      :_class: CGLM::Vec3
       :value:
         - 2.0
         - 1.5

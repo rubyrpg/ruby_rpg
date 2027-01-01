@@ -9,8 +9,8 @@ module Asteroids
 
       Engine::GameObject.create(
         name: "Text",
-        pos: Vector[0, 0, 0],
-        scale: Vector[1, 1, 1],
+        pos: CGLM::Vec3[0, 0, 0],
+        scale: CGLM::Vec3[1, 1, 1],
         rotation: rotation,
         components: [
           Engine::Components::UI::Rect.create(

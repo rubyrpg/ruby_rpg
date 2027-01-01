@@ -9,13 +9,13 @@ module ShrinkRacer
 
     def initialize(spinner)
       @spinner = spinner
-      @speed = Vector[0, 0, 0]
+      @speed = CGLM::Vec3[0, 0, 0]
       @current_time = 0.0
       @last_shrink_time = -999.0
       @last_collision_time = -999.0
       @acceleration = 0
       @scale_count = 0
-      @car_debugger = UIText.create(Vector[100, 1080 - 200, 0], Vector[0, 0, 0], 50, "").ui_renderers.first
+      @car_debugger = UIText.create(CGLM::Vec3[100, 1080 - 200, 0], CGLM::Vec3[0, 0, 0], 50, "").ui_renderers.first
       @visible_debugger = false
     end
 
@@ -58,7 +58,7 @@ module ShrinkRacer
         torque += 60
       end
 
-      game_object.rotation *= Engine::Quaternion.from_euler(Vector[0, torque, 0] * delta_time)
+      game_object.rotation *= Engine::Quaternion.from_euler(CGLM::Vec3[0, torque, 0] * delta_time)
 
     end
 
@@ -91,8 +91,8 @@ module ShrinkRacer
     end
 
     def collide(tree_pos)
-      flat_pos = Vector[game_object.pos[0], 0, game_object.pos[2]]
-      flat_tree_pos = Vector[tree_pos[0], 0, tree_pos[2]]
+      flat_pos = CGLM::Vec3[game_object.pos[0], 0, game_object.pos[2]]
+      flat_tree_pos = CGLM::Vec3[tree_pos[0], 0, tree_pos[2]]
 
       incident = (flat_tree_pos - flat_pos).normalize
       collision_speed = @speed.dot(incident)

@@ -7,44 +7,44 @@ describe Engine::ObjFile do
 
     let(:cube_vertices) do
       [
-        Vector[1.0, -1.0, -1.0],
-        Vector[1.0, -1.0, 1.0],
-        Vector[-1.0, -1.0, 1.0],
-        Vector[-1.0, -1.0, -1.0],
-        Vector[1.0, 1.0, -1.0],
-        Vector[1.0, 1.0, 1.0],
-        Vector[-1.0, 1.0, 1.0],
-        Vector[-1.0, 1.0, -1.0]
+        CGLM::Vec3[1.0, -1.0, -1.0],
+        CGLM::Vec3[1.0, -1.0, 1.0],
+        CGLM::Vec3[-1.0, -1.0, 1.0],
+        CGLM::Vec3[-1.0, -1.0, -1.0],
+        CGLM::Vec3[1.0, 1.0, -1.0],
+        CGLM::Vec3[1.0, 1.0, 1.0],
+        CGLM::Vec3[-1.0, 1.0, 1.0],
+        CGLM::Vec3[-1.0, 1.0, -1.0]
       ]
     end
 
     let(:cube_normals) do
       [
-        Vector[0.0, -1.0, 0.0],
-        Vector[0.0, 1.0, 0.0],
-        Vector[1.0, 0.0, 0.0],
-        Vector[0.0, 0.0, 1.0],
-        Vector[-1.0, 0.0, 0.0],
-        Vector[0.0, 0.0, -1.0],
+        CGLM::Vec3[0.0, -1.0, 0.0],
+        CGLM::Vec3[0.0, 1.0, 0.0],
+        CGLM::Vec3[1.0, 0.0, 0.0],
+        CGLM::Vec3[0.0, 0.0, 1.0],
+        CGLM::Vec3[-1.0, 0.0, 0.0],
+        CGLM::Vec3[0.0, 0.0, -1.0],
       ]
     end
 
     let(:cube_texture_coords) do
       [
-        Vector[1, 0.333333],
-        Vector[1, 0.666667],
-        Vector[0.666667, 0.666667],
-        Vector[0.666667, 0.333333],
-        Vector[0.666667, 0.000000],
-        Vector[0, 0.333333],
-        Vector[0, 0],
-        Vector[0.333333, 0.000000],
-        Vector[0.333333, 1.000000],
-        Vector[0, 1],
-        Vector[0, 0.666667],
-        Vector[0.333333, 0.333333],
-        Vector[0.333333, 0.666667],
-        Vector[1, 0],
+        CGLM::Vec2[1, 0.333333],
+        CGLM::Vec2[1, 0.666667],
+        CGLM::Vec2[0.666667, 0.666667],
+        CGLM::Vec2[0.666667, 0.333333],
+        CGLM::Vec2[0.666667, 0.000000],
+        CGLM::Vec2[0, 0.333333],
+        CGLM::Vec2[0, 0],
+        CGLM::Vec2[0.333333, 0.000000],
+        CGLM::Vec2[0.333333, 1.000000],
+        CGLM::Vec2[0, 1],
+        CGLM::Vec2[0, 0.666667],
+        CGLM::Vec2[0.333333, 0.333333],
+        CGLM::Vec2[0.333333, 0.666667],
+        CGLM::Vec2[1, 0],
       ]
     end
 
@@ -101,18 +101,18 @@ describe Engine::ObjFile do
 
     let(:cube_tangents) do
       [
-        Vector[0, 0, 1], Vector[0, 0, 1], Vector[0, 0, 1],
-        Vector[0, 0, -1], Vector[0, 0, -1], Vector[0, 0, -1],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[-1, 0, 0], Vector[-1, 0, 0], Vector[-1, 0, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[0, 0, 1], Vector[0, 0, 1], Vector[0, 0, 1],
-        Vector[0, 0, -1], Vector[0, 0, -1], Vector[0, 0, -1],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[-1, 0, 0], Vector[-1, 0, 0], Vector[-1, 0, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
+        CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1],
+        CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1],
+        CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
       ]
     end
 
@@ -123,9 +123,9 @@ describe Engine::ObjFile do
           texture_coord: cube_texture_coords[cube_texture_indices[i]],
           normal: cube_normals[cube_normal_indices[i]],
           tangent: cube_tangents[i],
-          diffuse: Vector[1, 1, 1],
-          specular: Vector[1, 1, 1],
-          albedo: Vector[1, 1, 1],
+          diffuse: CGLM::Vec3[1, 1, 1],
+          specular: CGLM::Vec3[1, 1, 1],
+          albedo: CGLM::Vec3[1, 1, 1],
         }
       end.map do |data|
         [
@@ -228,44 +228,44 @@ describe Engine::ObjFile do
 
     let(:cube_vertices) do
       [
-        Vector[1.0, -1.0, -1.0],
-        Vector[1.0, -1.0, 1.0],
-        Vector[-1.0, -1.0, 1.0],
-        Vector[-1.0, -1.0, -1.0],
-        Vector[1.0, 1.0, -1.0],
-        Vector[1.0, 1.0, 1.0],
-        Vector[-1.0, 1.0, 1.0],
-        Vector[-1.0, 1.0, -1.0]
+        CGLM::Vec3[1.0, -1.0, -1.0],
+        CGLM::Vec3[1.0, -1.0, 1.0],
+        CGLM::Vec3[-1.0, -1.0, 1.0],
+        CGLM::Vec3[-1.0, -1.0, -1.0],
+        CGLM::Vec3[1.0, 1.0, -1.0],
+        CGLM::Vec3[1.0, 1.0, 1.0],
+        CGLM::Vec3[-1.0, 1.0, 1.0],
+        CGLM::Vec3[-1.0, 1.0, -1.0]
       ]
     end
 
     let(:cube_normals) do
       [
-        Vector[0.0, -1.0, 0.0],
-        Vector[0.0, 1.0, 0.0],
-        Vector[1.0, 0.0, 0.0],
-        Vector[0.0, 0.0, 1.0],
-        Vector[-1.0, 0.0, 0.0],
-        Vector[0.0, 0.0, -1.0],
+        CGLM::Vec3[0.0, -1.0, 0.0],
+        CGLM::Vec3[0.0, 1.0, 0.0],
+        CGLM::Vec3[1.0, 0.0, 0.0],
+        CGLM::Vec3[0.0, 0.0, 1.0],
+        CGLM::Vec3[-1.0, 0.0, 0.0],
+        CGLM::Vec3[0.0, 0.0, -1.0],
       ]
     end
 
     let(:cube_texture_coords) do
       [
-        Vector[1, 0.333333],
-        Vector[1, 0.666667],
-        Vector[0.666667, 0.666667],
-        Vector[0.666667, 0.333333],
-        Vector[0.666667, 0.000000],
-        Vector[0, 0.333333],
-        Vector[0, 0],
-        Vector[0.333333, 0.000000],
-        Vector[0.333333, 1.000000],
-        Vector[0, 1],
-        Vector[0, 0.666667],
-        Vector[0.333333, 0.333333],
-        Vector[0.333333, 0.666667],
-        Vector[1, 0],
+        CGLM::Vec2[1, 0.333333],
+        CGLM::Vec2[1, 0.666667],
+        CGLM::Vec2[0.666667, 0.666667],
+        CGLM::Vec2[0.666667, 0.333333],
+        CGLM::Vec2[0.666667, 0.000000],
+        CGLM::Vec2[0, 0.333333],
+        CGLM::Vec2[0, 0],
+        CGLM::Vec2[0.333333, 0.000000],
+        CGLM::Vec2[0.333333, 1.000000],
+        CGLM::Vec2[0, 1],
+        CGLM::Vec2[0, 0.666667],
+        CGLM::Vec2[0.333333, 0.333333],
+        CGLM::Vec2[0.333333, 0.666667],
+        CGLM::Vec2[1, 0],
       ]
     end
 
@@ -322,18 +322,18 @@ describe Engine::ObjFile do
 
     let(:cube_tangents) do
       [
-        Vector[0, 0, 1], Vector[0, 0, 1], Vector[0, 0, 1],
-        Vector[0, 0, -1], Vector[0, 0, -1], Vector[0, 0, -1],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[-1, 0, 0], Vector[-1, 0, 0], Vector[-1, 0, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[0, 0, 1], Vector[0, 0, 1], Vector[0, 0, 1],
-        Vector[0, 0, -1], Vector[0, 0, -1], Vector[0, 0, -1],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[-1, 0, 0], Vector[-1, 0, 0], Vector[-1, 0, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
-        Vector[0, -1, 0], Vector[0, -1, 0], Vector[0, -1, 0],
+        CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1],
+        CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1], CGLM::Vec3[0, 0, 1],
+        CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1], CGLM::Vec3[0, 0, -1],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0], CGLM::Vec3[-1, 0, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
+        CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0], CGLM::Vec3[0, -1, 0],
       ]
     end
 
@@ -344,9 +344,9 @@ describe Engine::ObjFile do
           texture_coord: cube_texture_coords[cube_texture_indices[i]],
           normal: cube_normals[cube_normal_indices[i]],
           tangent: cube_tangents[i],
-          diffuse: Vector[1, 1, 1],
-          specular: Vector[1, 1, 1],
-          albedo: Vector[1, 1, 1],
+          diffuse: CGLM::Vec3[1, 1, 1],
+          specular: CGLM::Vec3[1, 1, 1],
+          albedo: CGLM::Vec3[1, 1, 1],
         }
       end.map do |data|
         [

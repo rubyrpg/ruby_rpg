@@ -7,7 +7,7 @@ module Asteroids
         name: "Asteroid",
         pos: pos,
         rotation: rotation,
-        scale: Vector[radius, radius, 1],
+        scale: CGLM::Vec3[radius, radius, 1],
         components:
           [AsteroidComponent.new(radius),
            ConstantDrift.new(rand(150)),

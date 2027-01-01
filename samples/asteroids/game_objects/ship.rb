@@ -7,7 +7,7 @@ module Asteroids
         name: "Ship",
         pos: pos,
         rotation: rotation,
-        scale: Vector[50, 50, 1],
+        scale: CGLM::Vec3[50, 50, 1],
         components:
           [ShipEngine.create,
            ClampToScreen.new,
@@ -17,9 +17,9 @@ module Asteroids
 
       ship.add_child Engine::GameObject.create(
         name: "Shield",
-        pos: Vector[0, 0, 0],
-        rotation: Vector[0, 0, 0],
-        scale: Vector[2, 2, 1],  # 2x parent size (100/50)
+        pos: CGLM::Vec3[0, 0, 0],
+        rotation: CGLM::Vec3[0, 0, 0],
+        scale: CGLM::Vec3[2, 2, 1],  # 2x parent size (100/50)
         components:
           [
             ShieldComponent.create,

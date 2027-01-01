@@ -3,20 +3,20 @@
 describe Engine::Physics do
   describe "configuration" do
     it "has Box3D SI defaults" do
-      expect(Box3D.config.vector_adapter).to eq(:matrix)
-      expect(described_class.gravity).to be_vector(Vector[0, -9.81, 0])
+      expect(Box3D.config.vector_adapter).to eq(:cglm)
+      expect(described_class.gravity).to be_vector(CGLM::Vec3[0, -9.81, 0])
       expect(described_class.sub_steps).to eq(4)
-      expect(described_class.world.gravity).to be_a(Vector)
-      expect(described_class.world.gravity).to be_vector(Vector[0, -9.81, 0])
+      expect(described_class.world.gravity).to be_a(CGLM::Vec3)
+      expect(described_class.world.gravity).to be_vector(CGLM::Vec3[0, -9.81, 0])
     end
 
     it "configures gravity before and after the world is created" do
-      described_class.gravity = Vector[0, -5, 0]
-      expect(described_class.world.gravity).to be_vector(Vector[0, -5, 0])
+      described_class.gravity = CGLM::Vec3[0, -5, 0]
+      expect(described_class.world.gravity).to be_vector(CGLM::Vec3[0, -5, 0])
 
-      described_class.gravity = Vector[1, 2, 3]
-      expect(described_class.gravity).to be_vector(Vector[1, 2, 3])
-      expect(described_class.world.gravity).to be_vector(Vector[1, 2, 3])
+      described_class.gravity = CGLM::Vec3[1, 2, 3]
+      expect(described_class.gravity).to be_vector(CGLM::Vec3[1, 2, 3])
+      expect(described_class.world.gravity).to be_vector(CGLM::Vec3[1, 2, 3])
     end
 
     it "validates sub-steps" do
@@ -25,14 +25,14 @@ describe Engine::Physics do
     end
 
     it "resets configuration and destroys the world" do
-      described_class.gravity = Vector[0, -5, 0]
+      described_class.gravity = CGLM::Vec3[0, -5, 0]
       described_class.sub_steps = 2
       old_world = described_class.world
 
       described_class.reset!
 
       expect(old_world).not_to be_valid
-      expect(described_class.gravity).to be_vector(Vector[0, -9.81, 0])
+      expect(described_class.gravity).to be_vector(CGLM::Vec3[0, -9.81, 0])
       expect(described_class.sub_steps).to eq(4)
     end
   end
@@ -44,12 +44,12 @@ describe Engine::Physics do
     end
 
     it "lets a dynamic sphere fall and settle on a static floor" do
-      described_class.gravity = Vector[0, -10, 0]
+      described_class.gravity = CGLM::Vec3[0, -10, 0]
       floor = Engine::GameObject.create(components: [
-        Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+        Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])
       ])
       sphere_rigidbody = Engine::Physics::Components::Rigidbody.create
-      sphere = Engine::GameObject.create(pos: Vector[0, 4, 0], components: [
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[0, 4, 0], components: [
         sphere_rigidbody,
         Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       ])
@@ -62,9 +62,9 @@ describe Engine::Physics do
     end
 
     it "writes simulated rotation back to the GameObject" do
-      described_class.gravity = Vector[0, 0, 0]
+      described_class.gravity = CGLM::Vec3[0, 0, 0]
       rigidbody = Engine::Physics::Components::Rigidbody.create(
-        angular_velocity: Vector[0, 0, 1],
+        angular_velocity: CGLM::Vec3[0, 0, 1],
         gravity_scale: 0.0
       )
       game_object = Engine::GameObject.create(components: [
@@ -75,7 +75,7 @@ describe Engine::Physics do
       described_class.step(1.0)
 
       expect(game_object.euler_angles[2]).to be < -10.0
-      expect(rigidbody.angular_velocity).not_to be_vector(Vector[0, 0, 0])
+      expect(rigidbody.angular_velocity).not_to be_vector(CGLM::Vec3[0, 0, 0])
       expect(
         Engine::Physics::TypeConversion.engine_quaternion_to_physics(game_object.world_rotation).same_rotation?(
           Engine::Physics::TypeConversion.quaternion(rigidbody.body.rotation),
@@ -85,49 +85,49 @@ describe Engine::Physics do
     end
 
     it "synchronises a rigidbody parented to a non-physics object" do
-      described_class.gravity = Vector[0, 0, 0]
-      parent = Engine::GameObject.create(pos: Vector[10, 0, 0], rotation: Vector[0, 0, 90])
-      rigidbody = Engine::Physics::Components::Rigidbody.create(linear_velocity: Vector[0, 1, 0], gravity_scale: 0.0)
-      child = Engine::GameObject.create(parent: parent, pos: Vector[1, 0, 0], components: [
+      described_class.gravity = CGLM::Vec3[0, 0, 0]
+      parent = Engine::GameObject.create(pos: CGLM::Vec3[10, 0, 0], rotation: CGLM::Vec3[0, 0, 90])
+      rigidbody = Engine::Physics::Components::Rigidbody.create(linear_velocity: CGLM::Vec3[0, 1, 0], gravity_scale: 0.0)
+      child = Engine::GameObject.create(parent: parent, pos: CGLM::Vec3[1, 0, 0], components: [
         rigidbody,
         Engine::Physics::Components::SphereCollider.create(radius: 0.5, density: 1.0)
       ])
 
       described_class.step(1.0)
 
-      expect(child.world_pos).to be_vector(Vector[10, 0, 0], tolerance: 1e-3)
-      expect(child.pos).to be_vector(Vector[0, 0, 0], tolerance: 1e-3)
+      expect(child.world_pos).to be_vector(CGLM::Vec3[10, 0, 0], tolerance: 1e-3)
+      expect(child.pos).to be_vector(CGLM::Vec3[0, 0, 0], tolerance: 1e-3)
     end
 
     it "detects external transform changes and teleports the body" do
-      described_class.gravity = Vector[0, 0, 0]
+      described_class.gravity = CGLM::Vec3[0, 0, 0]
       rigidbody = Engine::Physics::Components::Rigidbody.create
-      sphere = Engine::GameObject.create(pos: Vector[0, 0, 0], components: [
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[0, 0, 0], components: [
         rigidbody,
         Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       ])
 
       described_class.step(1.0 / 60.0)
-      sphere.pos = Vector[5, 0, 0]
+      sphere.pos = CGLM::Vec3[5, 0, 0]
       described_class.step(1.0 / 60.0)
 
-      expect(Vector[*rigidbody.body.position]).to be_vector(Vector[5, 0, 0])
-      expect(sphere.pos).to be_vector(Vector[5, 0, 0])
+      expect(rigidbody.body.position).to be_vector(CGLM::Vec3[5, 0, 0])
+      expect(sphere.pos).to be_vector(CGLM::Vec3[5, 0, 0])
     end
 
     it "wakes a sleeping body when it is moved externally" do
       floor = Engine::GameObject.create(components: [
-        Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+        Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])
       ])
       rigidbody = Engine::Physics::Components::Rigidbody.create
-      sphere = Engine::GameObject.create(pos: Vector[0, 1, 0], components: [
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[0, 1, 0], components: [
         rigidbody,
         Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       ])
 
       300.times { described_class.step(1.0 / 60.0) }
       expect(sphere).not_to be_nil
-      sphere.pos = Vector[0, 4, 0]
+      sphere.pos = CGLM::Vec3[0, 4, 0]
       60.times { described_class.step(1.0 / 60.0) }
 
       expect(sphere.pos[1]).to be < 4.0
@@ -142,11 +142,11 @@ describe Engine::Physics do
       described_class.subscribe_contact_begin { |event| received << event }
       described_class.subscribe_contact_hit { |event| hits << event }
 
-      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])
       floor = Engine::GameObject.create(components: [floor_collider])
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       sphere_rigidbody = Engine::Physics::Components::Rigidbody.create
-      sphere = Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[0, 3, 0], components: [
         sphere_rigidbody,
         sphere_collider
       ])
@@ -171,8 +171,8 @@ describe Engine::Physics do
 
       expect(hits).not_to be_empty
       hit = hits.first
-      expect(hit.point).to be_a(Vector)
-      expect(hit.normal).to be_a(Vector)
+      expect(hit.point).to be_a(CGLM::Vec3)
+      expect(hit.normal).to be_a(CGLM::Vec3)
       expect(hit.approach_speed).to be > 1.0
 
       begin_callback = sphere_callbacks.find { |callback| callback.first == :begin }
@@ -181,8 +181,8 @@ describe Engine::Physics do
       hit_callback = sphere_callbacks.find { |callback| callback.first == :hit }
       expect(hit_callback).not_to be_nil
       expect(hit_callback[1]).to eq(floor_collider)
-      expect(hit_callback[2]).to be_a(Vector)
-      expect(hit_callback[3]).to be_a(Vector)
+      expect(hit_callback[2]).to be_a(CGLM::Vec3)
+      expect(hit_callback[3]).to be_a(CGLM::Vec3)
       expect(hit_callback[4]).to be > 1.0
       expect(floor_callbacks).to include(sphere_collider)
     end
@@ -192,13 +192,13 @@ describe Engine::Physics do
       described_class.subscribe_contact_end { |event| ends << event }
 
       Engine::GameObject.create(components: [
-        Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+        Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])
       ])
       rigidbody = Engine::Physics::Components::Rigidbody.create
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       end_callbacks = []
       sphere_collider.subscribe_contact_end { |other| end_callbacks << other }
-      sphere = Engine::GameObject.create(pos: Vector[0, 2, 0], components: [
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[0, 2, 0], components: [
         rigidbody,
         sphere_collider
       ])
@@ -208,7 +208,7 @@ describe Engine::Physics do
       120.times { described_class.step(1.0 / 60.0) }
       expect(begin_count).to be > 0
 
-      sphere.pos = Vector[0, 10, 0]
+      sphere.pos = CGLM::Vec3[0, 10, 0]
       rigidbody.awake = true
       5.times { described_class.step(1.0 / 60.0) }
 
@@ -222,14 +222,14 @@ describe Engine::Physics do
       described_class.subscribe_sensor_begin { |event| sensor_begins << event }
       described_class.subscribe_sensor_end { |event| sensor_ends << event }
 
-      sensor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[1, 1, 1], sensor: true)
+      sensor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[1, 1, 1], sensor: true)
       sensor = Engine::GameObject.create(components: [sensor_collider])
-      rigidbody = Engine::Physics::Components::Rigidbody.create(linear_velocity: Vector[4, 0, 0], gravity_scale: 0.0)
+      rigidbody = Engine::Physics::Components::Rigidbody.create(linear_velocity: CGLM::Vec3[4, 0, 0], gravity_scale: 0.0)
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       sensor_callbacks = []
       sensor_collider.subscribe_sensor_begin { |other| sensor_callbacks << [:begin, other] }
       sensor_collider.subscribe_sensor_end { |other| sensor_callbacks << [:end, other] }
-      sphere = Engine::GameObject.create(pos: Vector[-3, 0, 0], components: [rigidbody, sphere_collider])
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[-3, 0, 0], components: [rigidbody, sphere_collider])
 
       120.times { described_class.step(1.0 / 60.0) }
 
@@ -241,7 +241,7 @@ describe Engine::Physics do
       expect(sensor_ends.first.sensor).to eq(sensor_collider)
       expect(sensor_ends.first.visitor).to eq(sphere_collider)
       expect(sensor_callbacks).to eq([[:begin, sphere_collider], [:end, sphere_collider]])
-      expect(sphere.pos).to be_vector(Vector[5, 0, 0], tolerance: 0.05)
+      expect(sphere.pos).to be_vector(CGLM::Vec3[5, 0, 0], tolerance: 0.05)
     end
 
     it "does not emit events for colliders that disable them" do
@@ -250,10 +250,10 @@ describe Engine::Physics do
 
       floor = Engine::GameObject.create(components: [
         Engine::Physics::Components::CubeCollider.create(
-          half_extents: Vector[20, 0.5, 20], contact_events: false, hit_events: false
+          half_extents: CGLM::Vec3[20, 0.5, 20], contact_events: false, hit_events: false
         )
       ])
-      sphere = Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[0, 3, 0], components: [
         Engine::Physics::Components::Rigidbody.create,
         Engine::Physics::Components::SphereCollider.create(radius: 0.5, contact_events: false, hit_events: false)
       ])
@@ -265,10 +265,10 @@ describe Engine::Physics do
     end
 
     it "stops invoking callbacks once a collider is destroyed during dispatch" do
-      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])
       Engine::GameObject.create(components: [floor_collider])
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
-      sphere = Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+      sphere = Engine::GameObject.create(pos: CGLM::Vec3[0, 3, 0], components: [
         Engine::Physics::Components::Rigidbody.create,
         sphere_collider
       ])
@@ -287,10 +287,10 @@ describe Engine::Physics do
     end
 
     it "handles resetting physics from inside an event callback" do
-      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])
       Engine::GameObject.create(components: [floor_collider])
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
-      Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+      Engine::GameObject.create(pos: CGLM::Vec3[0, 3, 0], components: [
         Engine::Physics::Components::Rigidbody.create,
         sphere_collider
       ])
@@ -306,10 +306,10 @@ describe Engine::Physics do
     end
 
     it "allows callbacks to be unregistered" do
-      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])
       Engine::GameObject.create(components: [floor_collider])
       sphere_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
-      Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+      Engine::GameObject.create(pos: CGLM::Vec3[0, 3, 0], components: [
         Engine::Physics::Components::Rigidbody.create,
         sphere_collider
       ])
@@ -329,8 +329,8 @@ describe Engine::Physics do
       described_class.subscribe(:contact_begin, &listener)
       described_class.unsubscribe(:contact_begin, listener)
 
-      Engine::GameObject.create(components: [Engine::Physics::Components::CubeCollider.create(half_extents: Vector[20, 0.5, 20])])
-      Engine::GameObject.create(pos: Vector[0, 3, 0], components: [
+      Engine::GameObject.create(components: [Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[20, 0.5, 20])])
+      Engine::GameObject.create(pos: CGLM::Vec3[0, 3, 0], components: [
         Engine::Physics::Components::Rigidbody.create,
         Engine::Physics::Components::SphereCollider.create(radius: 0.5)
       ])
@@ -342,56 +342,56 @@ describe Engine::Physics do
 
   describe ".raycast" do
     it "hits the closest collider and returns hit details" do
-      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[10, 0.5, 10])
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[10, 0.5, 10])
       Engine::GameObject.create(components: [floor_collider])
 
-      hit = described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0], max_distance: 10.0)
+      hit = described_class.raycast(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, -1, 0], max_distance: 10.0)
 
       expect(hit).to be_a(Engine::Physics::RaycastHit)
       expect(hit.collider).to eq(floor_collider)
       expect(hit.shape).to eq(floor_collider.shape)
-      expect(hit.point).to be_vector(Vector[0, 0.5, 0], tolerance: 1e-3)
-      expect(hit.normal).to be_vector(Vector[0, 1, 0], tolerance: 1e-3)
+      expect(hit.point).to be_vector(CGLM::Vec3[0, 0.5, 0], tolerance: 1e-3)
+      expect(hit.normal).to be_vector(CGLM::Vec3[0, 1, 0], tolerance: 1e-3)
       expect(hit.distance).to be_within(1e-3).of(4.5)
       expect(hit.fraction).to be_within(1e-3).of(0.45)
     end
 
     it "returns nil when nothing is hit or no physics world exists" do
-      expect(described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0])).to be_nil
+      expect(described_class.raycast(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, -1, 0])).to be_nil
 
       Engine::GameObject.create(components: [
-        Engine::Physics::Components::CubeCollider.create(half_extents: Vector[10, 0.5, 10])
+        Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[10, 0.5, 10])
       ])
-      expect(described_class.cast_ray(Vector[100, 5, 100], Vector[0, -10, 0])).to be_nil
+      expect(described_class.cast_ray(CGLM::Vec3[100, 5, 100], CGLM::Vec3[0, -10, 0])).to be_nil
     end
 
     it "supports collision category and mask filtering" do
       floor_collider = Engine::Physics::Components::CubeCollider.create(
-        half_extents: Vector[10, 0.5, 10], category_bits: 0b10, mask_bits: 0b10
+        half_extents: CGLM::Vec3[10, 0.5, 10], category_bits: 0b10, mask_bits: 0b10
       )
       Engine::GameObject.create(components: [floor_collider])
 
-      expect(described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0], mask_bits: 0b01)).to be_nil
-      hit = described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0], mask_bits: 0b10)
+      expect(described_class.raycast(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, -1, 0], mask_bits: 0b01)).to be_nil
+      hit = described_class.raycast(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, -1, 0], mask_bits: 0b10)
       expect(hit.collider).to eq(floor_collider)
     end
 
-    it "returns Vector hit fields" do
-      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[10, 0.5, 10])
+    it "returns CGLM::Vec3 hit fields" do
+      floor_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[10, 0.5, 10])
       Engine::GameObject.create(components: [floor_collider])
 
-      hit = described_class.cast_ray(Vector[0, 5, 0], Vector[0, -10, 0])
+      hit = described_class.cast_ray(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, -10, 0])
 
-      expect(hit.point).to be_a(Vector)
-      expect(hit.normal).to be_a(Vector)
-      expect(hit.point).to be_vector(Vector[0, 0.5, 0], tolerance: 1e-3)
+      expect(hit.point).to be_a(CGLM::Vec3)
+      expect(hit.normal).to be_a(CGLM::Vec3)
+      expect(hit.point).to be_vector(CGLM::Vec3[0, 0.5, 0], tolerance: 1e-3)
       expect(hit.distance).to be_within(1e-3).of(4.5)
     end
 
     it "validates ray arguments" do
-      expect { described_class.raycast(Vector[0, 5, 0], Vector[0, 0, 0]) }.to raise_error(ArgumentError)
-      expect { described_class.raycast(Vector[0, 5, 0], Vector[0, -1, 0], max_distance: 0) }.to raise_error(ArgumentError)
-      expect { described_class.cast_ray(Vector[0, 5, 0], Vector[0, 0, 0]) }.to raise_error(ArgumentError)
+      expect { described_class.raycast(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, 0, 0]) }.to raise_error(ArgumentError)
+      expect { described_class.raycast(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, -1, 0], max_distance: 0) }.to raise_error(ArgumentError)
+      expect { described_class.cast_ray(CGLM::Vec3[0, 5, 0], CGLM::Vec3[0, 0, 0]) }.to raise_error(ArgumentError)
     end
   end
 end

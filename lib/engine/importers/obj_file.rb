@@ -15,7 +15,7 @@ module Engine
       @vertices ||=
         @mesh_data.select { |line| line.start_with?("v ") }.map do |line|
           _, x, y, z = line.split(" ")
-          Vector[x.to_f, y.to_f, z.to_f]
+          CGLM::Vec3[x.to_f, y.to_f, z.to_f]
         end
     end
 
@@ -23,7 +23,7 @@ module Engine
       @normals ||=
         @mesh_data.select { |line| line.start_with?("vn ") }.map do |line|
           _, x, y, z = line.split(" ")
-          Vector[x.to_f, y.to_f, z.to_f]
+          CGLM::Vec3[x.to_f, y.to_f, z.to_f]
         end
     end
 
@@ -54,7 +54,7 @@ module Engine
       @texture_coords ||=
         @mesh_data.select { |line| line.start_with?("vt ") }.map do |line|
           _, x, y = line.split(" ")
-          Vector[x.to_f, y.to_f]
+          CGLM::Vec2[x.to_f, y.to_f]
         end
     end
 
@@ -140,11 +140,11 @@ module Engine
 
       normal = a.cross(b).normalize
 
-      Matrix[
-        [a[0], a[1], a[2]],
-        [b[0], b[1], b[2]],
-        [normal[0], normal[1], normal[2]]
-      ].transpose.inverse
+      CGLM::Mat3.new([
+        a[0], a[1], a[2],
+        b[0], b[1], b[2],
+        normal[0], normal[1], normal[2]
+      ]).inverse
     end
 
     def vertex_indices
@@ -200,13 +200,13 @@ module Engine
               materials[material_name] = {}
             elsif line.start_with?("Kd ")
               _, r, g, b = line.split(" ")
-              materials[current_material][:diffuse] = Vector[r.to_f, g.to_f, b.to_f]
+              materials[current_material][:diffuse] = CGLM::Vec3[r.to_f, g.to_f, b.to_f]
             elsif line.start_with?("Ks ")
               _, r, g, b = line.split(" ")
-              materials[current_material][:specular] = Vector[r.to_f, g.to_f, b.to_f]
+              materials[current_material][:specular] = CGLM::Vec3[r.to_f, g.to_f, b.to_f]
             elsif line.start_with?("Ka ")
               _, r, g, b = line.split(" ")
-              materials[current_material][:albedo] = Vector[r.to_f, g.to_f, b.to_f]
+              materials[current_material][:albedo] = CGLM::Vec3[r.to_f, g.to_f, b.to_f]
             end
           end
         end
@@ -220,9 +220,9 @@ module Engine
             normal: normals[normal_indices[i]],
             texture_coord: texture_coords[texture_indices[i]],
             tangent: tangents[i],
-            diffuse: materials.dig(material_names[i], :diffuse) || Vector[1, 1, 1],
-            specular: materials.dig(material_names[i], :specular) || Vector[1, 1, 1],
-            albedo: materials.dig(material_names[i], :albedo) || Vector[1, 1, 1],
+            diffuse: materials.dig(material_names[i], :diffuse) || CGLM::Vec3[1, 1, 1],
+            specular: materials.dig(material_names[i], :specular) || CGLM::Vec3[1, 1, 1],
+            albedo: materials.dig(material_names[i], :albedo) || CGLM::Vec3[1, 1, 1],
           }
         end.map do |data|
           [

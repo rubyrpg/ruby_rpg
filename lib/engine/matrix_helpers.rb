@@ -2,37 +2,13 @@
 
 module Engine
   module MatrixHelpers
-    def look_at(eye, center, up)
-      f = (center - eye).normalize
-      s = f.cross(up).normalize
-      u = s.cross(f)
-
-      Matrix[
-        [s[0], s[1], s[2], -s.dot(eye)],
-        [u[0], u[1], u[2], -u.dot(eye)],
-        [-f[0], -f[1], -f[2], f.dot(eye)],
-        [0, 0, 0, 1]
-      ]
-    end
-
-    def perspective(fov, aspect, near, far)
-      tan_half_fov = Math.tan(fov / 2.0)
-
-      Matrix[
-        [1.0 / (aspect * tan_half_fov), 0, 0, 0],
-        [0, 1.0 / tan_half_fov, 0, 0],
-        [0, 0, -(far + near) / (far - near), -(2.0 * far * near) / (far - near)],
-        [0, 0, -1, 0]
-      ]
-    end
-
-    def ortho(left, right, bottom, top, near, far)
-      Matrix[
-        [2.0 / (right - left), 0, 0, -(right + left) / (right - left)],
-        [0, 2.0 / (top - bottom), 0, -(top + bottom) / (top - bottom)],
-        [0, 0, -2.0 / (far - near), -(far + near) / (far - near)],
-        [0, 0, 0, 1]
-      ]
+    def view_matrix_from_basis(right, up, forward, position)
+      CGLM::Mat4.new([
+        right[0], up[0], forward[0], 0.0,
+        right[1], up[1], forward[1], 0.0,
+        right[2], up[2], forward[2], 0.0,
+        -right.dot(position), -up.dot(position), -forward.dot(position), 1.0
+      ])
     end
   end
 end

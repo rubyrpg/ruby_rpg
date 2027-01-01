@@ -8,16 +8,16 @@ module Asteroids
     TURNING_SPEED = 300
 
     def awake
-      @speed ||= Vector[0, 0, 0]
+      @speed ||= CGLM::Vec3[0, 0, 0]
     end
 
     def update(delta_time)
-      direction = game_object.local_to_world_direction(Vector[0, 1, 0]).normalize
+      direction = game_object.local_to_world_direction(CGLM::Vec3[0, 1, 0]).normalize
       @speed += direction * acceleration * delta_time
       clamp_speed
       game_object.pos += @speed * delta_time
 
-      game_object.rotation *= Engine::Quaternion.from_euler(Vector[0, 0, torque * delta_time])
+      game_object.rotation *= Engine::Quaternion.from_euler(CGLM::Vec3[0, 0, torque * delta_time])
     end
 
     private

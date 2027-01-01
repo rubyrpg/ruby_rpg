@@ -166,7 +166,7 @@ module Engine
         end
       end
 
-      Vector[e_x, e_y, e_z] * 180 / Math::PI
+      CGLM::Vec3[e_x, e_y, e_z] * 180 / Math::PI
     end
 
     def te
@@ -227,7 +227,7 @@ module Engine
       angle = 2 * Math.acos(@w)
       s = Math.sqrt(1 - @w * @w)
       s = 1 if s < 0.0001
-      axis = Vector[@x / s, @y / s, @z / s]
+      axis = CGLM::Vec3[@x / s, @y / s, @z / s]
       [angle * 180 / Math::PI, axis]
     end
 
@@ -262,7 +262,7 @@ module Engine
       ty = 2.0 * (@z * vx - @x * vz)
       tz = 2.0 * (@x * vy - @y * vx)
 
-      Vector[
+      CGLM::Vec3[
         vx + @w * tx + (@y * tz - @z * ty),
         vy + @w * ty + (@z * tx - @x * tz),
         vz + @w * tz + (@x * ty - @y * tx)
@@ -292,9 +292,9 @@ module Engine
       wz = w * z
 
       [
-        Vector[1.0 - 2.0 * (yy + zz), 2.0 * (xy + wz), 2.0 * (xz - wy)],
-        Vector[2.0 * (xy - wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz + wx)],
-        Vector[2.0 * (xz + wy), 2.0 * (yz - wx), 1.0 - 2.0 * (xx + yy)]
+        CGLM::Vec3[1.0 - 2.0 * (yy + zz), 2.0 * (xy + wz), 2.0 * (xz - wy)],
+        CGLM::Vec3[2.0 * (xy - wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz + wx)],
+        CGLM::Vec3[2.0 * (xz + wy), 2.0 * (yz - wx), 1.0 - 2.0 * (xx + yy)]
       ]
     end
 

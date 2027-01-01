@@ -46,8 +46,8 @@ describe "Spinning cube serialization" do
   it "can serialize and deserialize a spinning cube" do
     # Create a spinning cube like in the cubes sample
     cube = Engine::StandardObjects::Cube.create(
-      pos: Vector[25, 20, -30],
-      scale: Vector[16, 16, 16],
+      pos: CGLM::Vec3[25, 20, -30],
+      scale: CGLM::Vec3[16, 16, 16],
       components: [Cubes::Spinner.create(speed: 45)]
     )
 
@@ -70,8 +70,8 @@ describe "Spinning cube serialization" do
     restored_cube = restored_objects.find { |o| o.is_a?(Engine::GameObject) && o.name == "Cube" }
 
     expect(restored_cube).not_to be_nil
-    expect(restored_cube.pos).to eq(Vector[25, 20, -30])
-    expect(restored_cube.scale).to eq(Vector[16, 16, 16])
+    expect(restored_cube.pos).to eq(CGLM::Vec3[25, 20, -30])
+    expect(restored_cube.scale).to eq(CGLM::Vec3[16, 16, 16])
 
     # Check spinner component
     spinner = restored_cube.components.find { |c| c.is_a?(Cubes::Spinner) }
@@ -87,8 +87,8 @@ describe "Spinning cube serialization" do
 
   it "can save and load from a YAML file" do
     cube = Engine::StandardObjects::Cube.create(
-      pos: Vector[10, 20, 30],
-      scale: Vector[2, 2, 2],
+      pos: CGLM::Vec3[10, 20, 30],
+      scale: CGLM::Vec3[2, 2, 2],
       components: [Cubes::Spinner.create(speed: 90)]
     )
 
@@ -103,8 +103,8 @@ describe "Spinning cube serialization" do
       restored_objects = Engine::Serialization::YamlPersistence.load_all([temp_file])
       restored_cube = restored_objects.find { |o| o.is_a?(Engine::GameObject) }
 
-      expect(restored_cube.pos).to eq(Vector[10, 20, 30])
-      expect(restored_cube.scale).to eq(Vector[2, 2, 2])
+      expect(restored_cube.pos).to eq(CGLM::Vec3[10, 20, 30])
+      expect(restored_cube.scale).to eq(CGLM::Vec3[2, 2, 2])
 
       spinner = restored_cube.components.find { |c| c.is_a?(Cubes::Spinner) }
       expect(spinner.instance_variable_get(:@speed)).to eq(90)

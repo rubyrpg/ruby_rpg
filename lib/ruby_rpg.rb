@@ -12,6 +12,7 @@ require_relative 'engine/glfw'
 require 'concurrent'
 require 'os'
 require 'native_audio'
+require 'cglm_bindings'
 
 require_relative 'engine/autoloader'
 require_relative 'engine/serialization/serializable'

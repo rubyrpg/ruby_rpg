@@ -15,7 +15,10 @@ module Engine
       end
 
       def box3d_quaternion(quaternion)
-        quaternion.to_xyzw
+        return quaternion if quaternion.is_a?(CGLM::Quat)
+
+        x, y, z, w = quaternion.to_xyzw
+        CGLM::Quat.from_xyzw(x, y, z, w)
       end
 
       # Converts an engine rotation quaternion into the physics-space rotation

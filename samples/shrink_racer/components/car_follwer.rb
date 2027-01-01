@@ -2,7 +2,7 @@
 
 module ShrinkRacer
   class CarFollower < Engine::Component
-    OFFSET = Vector[0, 0.4, -0.8]
+    OFFSET = CGLM::Vec3[0, 0.4, -0.8]
 
     def initialize(target)
       @target = target
@@ -26,7 +26,7 @@ module ShrinkRacer
 
     def target_rotation
       @target.rotation *
-        Engine::Quaternion.from_euler(Vector[0, 180, 0]) *
+        Engine::Quaternion.from_euler(CGLM::Vec3[0, 180, 0]) *
         Engine::Quaternion.from_angle_axis(10, game_object.right)
     end
   end

@@ -3,12 +3,12 @@
 module Asteroids
   module Explosion
     EXPLOSION_FRAMES = [
-      { tl: Vector[1.0 / 6, 0], width: 1.0 / 6, height: 1 },
-      { tl: Vector[2.0 / 6, 0], width: 1.0 / 6, height: 1 },
-      { tl: Vector[3.0 / 6, 0], width: 1.0 / 6, height: 1 },
-      { tl: Vector[4.0 / 6, 0], width: 1.0 / 6, height: 1 },
-      { tl: Vector[5.0 / 6, 0], width: 1.0 / 6, height: 1 },
-      { tl: Vector[0, 0], width: 1.0 / 6, height: 1 },
+      { tl: CGLM::Vec2[1.0 / 6, 0], width: 1.0 / 6, height: 1 },
+      { tl: CGLM::Vec2[2.0 / 6, 0], width: 1.0 / 6, height: 1 },
+      { tl: CGLM::Vec2[3.0 / 6, 0], width: 1.0 / 6, height: 1 },
+      { tl: CGLM::Vec2[4.0 / 6, 0], width: 1.0 / 6, height: 1 },
+      { tl: CGLM::Vec2[5.0 / 6, 0], width: 1.0 / 6, height: 1 },
+      { tl: CGLM::Vec2[0, 0], width: 1.0 / 6, height: 1 },
     ]
 
     def self.create(pos, colour: [1, 1, 1, 1])
@@ -16,7 +16,7 @@ module Asteroids
       Engine::GameObject.create(
         name: "Explosion",
         pos: pos,
-        scale: Vector[200, 200, 1],
+        scale: CGLM::Vec3[200, 200, 1],
         components: [
           Engine::Components::SpriteAnimator.create(
             material: material,

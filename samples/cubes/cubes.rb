@@ -25,8 +25,8 @@ Engine.start(debug_key: Engine::Input::KEY_BACKSPACE, fullscreen_key: Engine::In
   # This tests that camera matrix updates when parent moves
   camera_rig = Engine::GameObject.create(
     name: "CameraRig",
-    pos: Vector[0, 50, 0],
-    rotation: Vector[20, 0, 0],
+    pos: CGLM::Vec3[0, 50, 0],
+    rotation: CGLM::Vec3[20, 0, 0],
     components: [
       Cubes::CameraRotator.new
     ])
@@ -39,8 +39,8 @@ Engine.start(debug_key: Engine::Input::KEY_BACKSPACE, fullscreen_key: Engine::In
     ])
 
   sphere = Engine::StandardObjects::Sphere.create(
-    pos: Vector[0, 20, 0],
-    scale: Vector[10, 10, 10],
+    pos: CGLM::Vec3[0, 20, 0],
+    scale: CGLM::Vec3[10, 10, 10],
     material: load_material("hdr_sphere"),
     components: [
       Engine::Components::AudioSource.create(clip_path: File.join(GAME_DIR, "assets/knock.wav")),
@@ -49,8 +49,8 @@ Engine.start(debug_key: Engine::Input::KEY_BACKSPACE, fullscreen_key: Engine::In
     ]
   )
   Engine::StandardObjects::Cube.create(
-    pos: Vector[25, 20, -30],
-    scale: Vector[16, 16, 16],
+    pos: CGLM::Vec3[25, 20, -30],
+    scale: CGLM::Vec3[16, 16, 16],
     components: [Spinner.create(speed: 45)]
   )
 
@@ -59,10 +59,10 @@ Engine.start(debug_key: Engine::Input::KEY_BACKSPACE, fullscreen_key: Engine::In
 
   Engine::GameObject.create(
     name: "DirectionalLight",
-    pos: Vector[0, 50, 0],
-    rotation: Vector[-70, 190, 0],
+    pos: CGLM::Vec3[0, 50, 0],
+    rotation: CGLM::Vec3[-70, 190, 0],
     components: [
-      Engine::Components::DirectionLight.create(colour: Vector[1,1,1], cast_shadows: true, shadow_distance: 150.0)
+      Engine::Components::DirectionLight.create(colour: CGLM::Vec3[1,1,1], cast_shadows: true, shadow_distance: 150.0)
     ]
   )
 

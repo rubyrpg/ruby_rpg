@@ -13,7 +13,7 @@ module Engine
         attr_reader :shape
 
         def awake
-          @center ||= Vector[0, 0, 0]
+          @center ||= CGLM::Vec3[0, 0, 0]
           @density = 1000.0 if @density.nil?
           @friction = 0.6 if @friction.nil?
           @restitution = 0.0 if @restitution.nil?

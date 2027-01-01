@@ -12,7 +12,7 @@ module Asteroids
       return if @last_fire && Time.now - @last_fire < COOLDOWN
       @last_fire = Time.now
 
-      direction = game_object.local_to_world_direction(Vector[0, 1, 0]).normalize
+      direction = game_object.local_to_world_direction(CGLM::Vec3[0, 1, 0]).normalize
       spawn_pos = game_object.pos + direction * 30
       Bullet.create(spawn_pos, game_object.rotation)
     end

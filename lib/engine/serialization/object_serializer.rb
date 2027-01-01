@@ -7,6 +7,17 @@ module Engine
 
       UnresolvedRef = Struct.new(:uuid, :class_name)
 
+      VECTOR_CLASSES = {
+        "CGLM::Vec2" => CGLM::Vec2,
+        "CGLM::Vec3" => CGLM::Vec3,
+        "CGLM::Vec4" => CGLM::Vec4
+      }.freeze
+      MATRIX_CLASSES = {
+        "CGLM::Mat2" => CGLM::Mat2,
+        "CGLM::Mat3" => CGLM::Mat3,
+        "CGLM::Mat4" => CGLM::Mat4
+      }.freeze
+
       class << self
         def serialize(obj)
           result = {
@@ -49,10 +60,10 @@ module Engine
             { _class: "Array", value: value.map { |v| serialize_value(v) } }
           elsif value.is_a?(Symbol)
             { _class: "Symbol", value: value.to_s }
-          elsif value.is_a?(Vector)
-            { _class: "Vector", value: value.to_a }
-          elsif value.is_a?(Matrix)
-            { _class: "Matrix", value: value.to_a }
+          elsif VECTOR_CLASSES.key?(value.class.name)
+            { _class: value.class.name, value: value.to_a }
+          elsif MATRIX_CLASSES.key?(value.class.name)
+            { _class: value.class.name, value: value.to_a }
           elsif value.is_a?(Engine::Quaternion)
             { _class: "Engine::Quaternion", value: [value.w, value.x, value.y, value.z] }
           else
@@ -71,10 +82,10 @@ module Engine
             data[:value]
           elsif class_name == "Symbol"
             data[:value].to_sym
-          elsif class_name == "Vector"
-            Vector[*data[:value]]
-          elsif class_name == "Matrix"
-            Matrix[*data[:value]]
+          elsif (klass = VECTOR_CLASSES[class_name])
+            klass[*data[:value]]
+          elsif (klass = MATRIX_CLASSES[class_name])
+            klass.new(data[:value])
           elsif class_name == "Engine::Quaternion"
             Engine::Quaternion.new(*data[:value])
           elsif class_name == "Hash"

@@ -49,9 +49,9 @@ end
 
 Engine.start(debug_key: Engine::Input::KEY_BACKSPACE, fullscreen_key: Engine::Input::KEY_F) do
   Rendering::RenderPipeline.set_skybox_colors(
-    ground: Vector[0, 0, 0],
-    horizon: Vector[0, 0, 0],
-    sky: Vector[0, 0, 0]
+    ground: CGLM::Vec3[0, 0, 0],
+    horizon: CGLM::Vec3[0, 0, 0],
+    sky: CGLM::Vec3[0, 0, 0]
   )
 
   Engine::GameObject.create(

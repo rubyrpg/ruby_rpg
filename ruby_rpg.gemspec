@@ -24,7 +24,7 @@ Gem::Specification.new do |s|
   s.add_runtime_dependency "box3d_bindings", "~> 0.4.0"
   s.add_runtime_dependency 'concurrent-ruby'
   s.add_runtime_dependency 'os'
-  s.add_runtime_dependency 'matrix', '~> 0.3'
+  s.add_runtime_dependency 'cglm_bindings', '~> 0.1'
   s.add_runtime_dependency 'chunky_png', '~> 1.4'
   s.add_runtime_dependency 'fiddle'
   s.add_runtime_dependency 'logger'

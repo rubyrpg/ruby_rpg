@@ -28,7 +28,7 @@ RSpec.describe "MyFeature" do
     within_game_context(load_path: "./samples/asteroids") do
       at(0) do
         # Setup scene on first frame
-        MyObject.create(Vector[100, 100])
+        MyObject.create(CGLM::Vec3[100, 100, 0])
       end
       at(1) { press(Engine::Input::KEY_SPACE) }
       till(5) { press(Engine::Input::KEY_LEFT) }  # hold key for frames 2-5
@@ -51,7 +51,7 @@ end
 Located in `spec/support/`:
 
 - `on_screen_matcher` - Check if objects are visible
-- `vector_matcher` - Vector comparisons with tolerance
+- `vector_matcher` - CGLM vector comparisons with tolerance
 - `screenshot_matcher` - Visual regression testing
 
 ## Test Cleanup

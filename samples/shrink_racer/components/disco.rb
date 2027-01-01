@@ -9,7 +9,7 @@ module ShrinkRacer
     def update(delta_time)
       @last_change ||= 0
       if @last_change > 0.1
-        @light.colour = Vector[rand, rand, rand] * 2
+        @light.colour = CGLM::Vec3[rand, rand, rand] * 2
         @last_change = 0
       end
       @last_change += delta_time

@@ -30,16 +30,16 @@ module ShrinkRacer
         game_object.pos += game_object.right * speed * delta_time
       end
       if Engine::Input.key?(Engine::Input::KEY_W)
-        game_object.pos -= Vector[game_object.forward[0], 0, game_object.forward[2]].normalize * speed * delta_time
+        game_object.pos -= CGLM::Vec3[game_object.forward[0], 0, game_object.forward[2]].normalize * speed * delta_time
       end
       if Engine::Input.key?(Engine::Input::KEY_S)
-        game_object.pos += Vector[game_object.forward[0], 0, game_object.forward[2]].normalize * speed * delta_time
+        game_object.pos += CGLM::Vec3[game_object.forward[0], 0, game_object.forward[2]].normalize * speed * delta_time
       end
       if Engine::Input.key?(Engine::Input::KEY_Q)
-        game_object.pos -= Vector[0, 1, 0] * speed * delta_time
+        game_object.pos -= CGLM::Vec3[0, 1, 0] * speed * delta_time
       end
       if Engine::Input.key?(Engine::Input::KEY_E)
-        game_object.pos += Vector[0, 1, 0] * speed * delta_time
+        game_object.pos += CGLM::Vec3[0, 1, 0] * speed * delta_time
       end
     end
   end

@@ -31,13 +31,13 @@
   :_class: Hash
   :value:
     baseColour:
-      :_class: Vector
+      :_class: CGLM::Vec3
       :value:
         - 0.2
         - 1.0
         - 1.0
     ambientLight:
-      :_class: Vector
+      :_class: CGLM::Vec3
       :value:
         - 0.02
         - 0.02

@@ -2,8 +2,6 @@
 
 module Engine::Components
   class SpotLight < Engine::Component
-    include Engine::MatrixHelpers
-
     serialize :range, :colour, :inner_angle, :outer_angle, :cast_shadows
 
     attr_accessor :range, :colour, :inner_angle, :outer_angle, :cast_shadows, :shadow_layer_index
@@ -44,7 +42,7 @@ module Engine::Components
     end
 
     def direction
-      game_object.local_to_world_direction(Vector[0, 0, 1]).normalize
+      game_object.local_to_world_direction(CGLM::Vec3[0, 0, 1]).normalize
     end
 
     def position
@@ -68,19 +66,19 @@ module Engine::Components
       # Choose up vector that's not parallel to light direction
       # When light points mostly along Y axis, use Z as up instead
       up = if light_dir[1].abs > 0.9
-        Vector[0, 0, 1]
+        CGLM::Vec3[0, 0, 1]
       else
-        Vector[0, 1, 0]
+        CGLM::Vec3[0, 1, 0]
       end
 
-      view_matrix = look_at(light_pos, target, up)
+      view_matrix = CGLM::Mat4.look_at(light_pos, target, up)
 
       # Perspective projection based on spotlight cone angle
       fov = (@outer_angle * 2.0 + 5.0) * Math::PI / 180.0
       # near/far ratio affects depth precision
-      proj_matrix = perspective(fov, 1.0, shadow_near, shadow_far)
+      proj_matrix = CGLM::Mat4.perspective(fov, 1.0, shadow_near, shadow_far)
 
-      (proj_matrix * view_matrix).transpose
+      proj_matrix * view_matrix
     end
 
     def self.spot_lights

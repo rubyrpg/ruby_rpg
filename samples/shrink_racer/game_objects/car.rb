@@ -8,7 +8,7 @@ module ShrinkRacer
         name: "Car",
         pos: pos,
         rotation: rotation,
-        scale: Vector[0.1, 0.1, 0.1],
+        scale: CGLM::Vec3[0.1, 0.1, 0.1],
         components: [
           CarCollider.new(1.0),
           CarController.new(spinner),
@@ -16,9 +16,9 @@ module ShrinkRacer
       )
       suv = Engine::GameObject.create(
         name: "SUV",
-        pos: Vector[0, 0, 0],
-        rotation: Vector[0, 0, 0],
-        scale: Vector[1, 1, 1],
+        pos: CGLM::Vec3[0, 0, 0],
+        rotation: CGLM::Vec3[0, 0, 0],
+        scale: CGLM::Vec3[1, 1, 1],
         components: [
           spinner,
           Engine::Components::MeshRenderer.create(
@@ -32,13 +32,13 @@ module ShrinkRacer
       # Headlights - parented to SUV so they spin with the car
       Engine::GameObject.create(
         name: "Headlight Left",
-        pos: Vector[-0.75, 1, 0],
-        rotation: Vector[0, 0, 0],
+        pos: CGLM::Vec3[-0.75, 1, 0],
+        rotation: CGLM::Vec3[0, 0, 0],
         parent: suv,
         components: [
           Engine::Components::SpotLight.create(
             range: 30,
-            colour: Vector[0.03, 0.028, 0.024],
+            colour: CGLM::Vec3[0.03, 0.028, 0.024],
             inner_angle: 0,
             outer_angle: 10,
             cast_shadows: true
@@ -47,13 +47,13 @@ module ShrinkRacer
       )
       Engine::GameObject.create(
         name: "Headlight Right",
-        pos: Vector[0.75, 1, 0],
-        rotation: Vector[0, 0, 0],
+        pos: CGLM::Vec3[0.75, 1, 0],
+        rotation: CGLM::Vec3[0, 0, 0],
         parent: suv,
         components: [
           Engine::Components::SpotLight.create(
             range: 30,
-            colour: Vector[0.03, 0.028, 0.024],
+            colour: CGLM::Vec3[0.03, 0.028, 0.024],
             inner_angle: 0,
             outer_angle: 10,
             cast_shadows: true
@@ -75,7 +75,7 @@ module ShrinkRacer
           material.set_float("diffuseStrength", 0.5)
           material.set_float("specularStrength", 0.6)
           material.set_float("specularPower", 32.0)
-          material.set_vec3("ambientLight", Vector[0.25, 0.2, 0.35])
+          material.set_vec3("ambientLight", CGLM::Vec3[0.25, 0.2, 0.35])
           material
         end
     end

@@ -7,7 +7,7 @@ describe Engine::GameObject do
     end
 
     it "sets the position of the object" do
-      object = Engine::GameObject.create(pos: Vector[10, 20])
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20])
 
       expect(object.x).to eq(10)
       expect(object.y).to eq(20)
@@ -16,7 +16,7 @@ describe Engine::GameObject do
     it "sets the rotation of the object" do
       object = Engine::GameObject.create(rotation: 90)
 
-      expect(object.rotation.to_euler).to be_vector(Vector[0, 0, 90])
+      expect(object.rotation.to_euler).to be_vector(CGLM::Vec3[0, 0, 90])
     end
 
     it "sets the name of the object" do
@@ -65,7 +65,7 @@ describe Engine::GameObject do
 
   describe "#x" do
     it "returns the x position of the object" do
-      object = Engine::GameObject.create(pos: Vector[10, 20])
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20])
 
       expect(object.x).to eq(10)
     end
@@ -83,7 +83,7 @@ describe Engine::GameObject do
 
   describe "#y" do
     it "returns the y position of the object" do
-      object = Engine::GameObject.create(pos: Vector[10, 20])
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20])
 
       expect(object.y).to eq(20)
     end
@@ -101,30 +101,30 @@ describe Engine::GameObject do
 
   describe "#world_pos" do
     it "returns the position when there is no parent" do
-      object = Engine::GameObject.create(pos: Vector[10, 20, 30])
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20, 30])
 
-      expect(object.world_pos).to eq(Vector[10, 20, 30])
+      expect(object.world_pos).to eq(CGLM::Vec3[10, 20, 30])
     end
 
     it "returns the world position when there is a parent" do
-      parent = Engine::GameObject.create(pos: Vector[100, 200, 300])
-      child = Engine::GameObject.create(pos: Vector[10, 20, 30], parent: parent)
+      parent = Engine::GameObject.create(pos: CGLM::Vec3[100, 200, 300])
+      child = Engine::GameObject.create(pos: CGLM::Vec3[10, 20, 30], parent: parent)
 
-      expect(child.world_pos).to eq(Vector[110, 220, 330])
+      expect(child.world_pos).to eq(CGLM::Vec3[110, 220, 330])
     end
   end
 
   describe "#world_rotation" do
     it "returns the local rotation when there is no parent" do
-      rotation = Engine::Quaternion.from_euler(Vector[10, 20, 30])
+      rotation = Engine::Quaternion.from_euler(CGLM::Vec3[10, 20, 30])
       object = Engine::GameObject.create(rotation: rotation)
 
       expect(object.world_rotation.same_rotation?(rotation, 1e-5)).to be(true)
     end
 
     it "composes the local rotation with the parent's world rotation" do
-      parent = Engine::GameObject.create(rotation: Vector[30, 45, 60])
-      child = Engine::GameObject.create(rotation: Vector[10, 20, 30], parent: parent)
+      parent = Engine::GameObject.create(rotation: CGLM::Vec3[30, 45, 60])
+      child = Engine::GameObject.create(rotation: CGLM::Vec3[10, 20, 30], parent: parent)
 
       expect(
         child.world_rotation.same_rotation?(child.rotation * parent.rotation, 1e-5)
@@ -133,10 +133,10 @@ describe Engine::GameObject do
 
     it "updates when the parent rotates" do
       parent = Engine::GameObject.create
-      child = Engine::GameObject.create(rotation: Vector[10, 0, 0], parent: parent)
+      child = Engine::GameObject.create(rotation: CGLM::Vec3[10, 0, 0], parent: parent)
 
       initial = child.world_rotation
-      parent.rotation = Engine::Quaternion.from_euler(Vector[0, 90, 0])
+      parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
 
       expect(child.world_rotation.same_rotation?(initial, 1e-5)).to be(false)
       expect(
@@ -147,27 +147,27 @@ describe Engine::GameObject do
 
   describe "#local_to_world_coordinate" do
     it "converts local coordinates to world coordinates when the object is at 0,0" do
-      object = Engine::GameObject.create(pos: Vector[0.0, 0.0])
+      object = Engine::GameObject.create(pos: CGLM::Vec3[0.0, 0.0])
 
-      result = object.local_to_world_coordinate(Vector[10.0, 0.0, 0.0])
+      result = object.local_to_world_coordinate(CGLM::Vec3[10.0, 0.0, 0.0])
 
-      expect(result).to eq(Vector[10, 0, 0])
+      expect(result).to eq(CGLM::Vec3[10, 0, 0])
     end
 
     it "converts local coordinates to world coordinates" do
-      object = Engine::GameObject.create(pos: Vector[10.0, 20.0], rotation: 0.0)
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10.0, 20.0], rotation: 0.0)
 
-      result = object.local_to_world_coordinate(Vector[10.0, 0.0, 0.0])
+      result = object.local_to_world_coordinate(CGLM::Vec3[10.0, 0.0, 0.0])
 
-      expect(result).to eq(Vector[20, 20, 0])
+      expect(result).to eq(CGLM::Vec3[20, 20, 0])
     end
 
     it "converts local coordinates to world coordinates when rotated" do
-      object = Engine::GameObject.create(pos: Vector[10, 20], rotation: 90)
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20], rotation: 90)
 
-      result = object.local_to_world_coordinate(Vector[10, 0, 0])
+      result = object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])
 
-      expect(result).to be_vector(Vector[10, 10, 0])
+      expect(result).to be_vector(CGLM::Vec3[10, 10, 0])
     end
 
     context "when the object has a parent" do
@@ -175,150 +175,150 @@ describe Engine::GameObject do
       let(:object) { Engine::GameObject.create(parent: parent) }
 
       it "converts local coordinates to world coordinates" do
-        parent.pos = Vector[10, 20, 0]
-        object.pos = Vector[10, 20, 0]
-        expect(object.local_to_world_coordinate(Vector[10, 0, 0])).to eq(Vector[30, 40, 0])
+        parent.pos = CGLM::Vec3[10, 20, 0]
+        object.pos = CGLM::Vec3[10, 20, 0]
+        expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to eq(CGLM::Vec3[30, 40, 0])
 
-        parent.pos = Vector[20, 30, 0]
-        object.pos = Vector[10, 20, 0]
+        parent.pos = CGLM::Vec3[20, 30, 0]
+        object.pos = CGLM::Vec3[10, 20, 0]
 
-        expect(object.local_to_world_coordinate(Vector[10, 0, 0])).to eq(Vector[40, 50, 0])
+        expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to eq(CGLM::Vec3[40, 50, 0])
 
-        parent.pos = Vector[200, 30, 0]
-        object.pos = Vector[20, 30, 0]
+        parent.pos = CGLM::Vec3[200, 30, 0]
+        object.pos = CGLM::Vec3[20, 30, 0]
 
-        expect(object.local_to_world_coordinate(Vector[10, 0, 0])).to eq(Vector[230, 60, 0])
+        expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to eq(CGLM::Vec3[230, 60, 0])
 
-        parent.pos = Vector[0, 0, 0]
-        parent.rotation = Engine::Quaternion.from_euler(Vector[0, 90, 0])
-        object.pos = Vector[0, 0, 0]
+        parent.pos = CGLM::Vec3[0, 0, 0]
+        parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
+        object.pos = CGLM::Vec3[0, 0, 0]
 
-        expect(parent.local_to_world_coordinate(Vector[10, 0, 0])).to be_vector(Vector[0, 0, 10])
-        expect(object.local_to_world_coordinate(Vector[10, 0, 0])).to be_vector(Vector[0, 0, 10])
+        expect(parent.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to be_vector(CGLM::Vec3[0, 0, 10])
+        expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to be_vector(CGLM::Vec3[0, 0, 10])
 
-        parent.pos = Vector[0, 0, 0]
-        parent.rotation = Engine::Quaternion.from_euler(Vector[0, 90, 0])
-        object.pos = Vector[10, 0, 0]
+        parent.pos = CGLM::Vec3[0, 0, 0]
+        parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
+        object.pos = CGLM::Vec3[10, 0, 0]
 
-        expect(object.local_to_world_coordinate(Vector[10, 0, 0])).to be_vector(Vector[0, 0, 20])
+        expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to be_vector(CGLM::Vec3[0, 0, 20])
       end
     end
   end
 
   describe "#model_matrix" do
     it "returns the model matrix of the object" do
-      object = Engine::GameObject.create(pos: Vector[10, 20], rotation: 90)
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20], rotation: 90)
 
       result = object.model_matrix
 
-      expected_matrix = Matrix[
-        [0, -1, 0, 0],
-        [1, 0, 0, 0],
-        [0, 0, 1, 0],
-        [10, 20, 0, 1]
-      ].to_a.flatten
+      expected_matrix = [
+        0, -1, 0, 0,
+        1, 0, 0, 0,
+        0, 0, 1, 0,
+        10, 20, 0, 1
+      ]
 
       expected_matrix.each_with_index do |value, index|
-        expect(result.to_a.flatten[index]).to be_within(0.0001).of(value)
+        expect(result.to_a[index]).to be_within(0.0001).of(value)
       end
     end
 
     context "when the object has a parent" do
       it "returns the model matrix of the object" do
-        parent = Engine::GameObject.create(pos: Vector[10, 20, 0], rotation: Vector[0, 0, 90])
-        object = Engine::GameObject.create(pos: Vector[10, 20, 0], parent: parent)
+        parent = Engine::GameObject.create(pos: CGLM::Vec3[10, 20, 0], rotation: CGLM::Vec3[0, 0, 90])
+        object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20, 0], parent: parent)
 
         result = object.model_matrix
 
-        expected_matrix = Matrix[
-          [0, -1, 0, 0],
-          [1, 0, 0, 0],
-          [0, 0, 1, 0],
-          [30, 10, 0, 1]
-        ].to_a.flatten
+        expected_matrix = [
+          0, -1, 0, 0,
+          1, 0, 0, 0,
+          0, 0, 1, 0,
+          30, 10, 0, 1
+        ]
 
         expected_matrix.each_with_index do |value, index|
-          expect(result.to_a.flatten[index]).to be_within(0.0001).of(value)
+          expect(result.to_a[index]).to be_within(0.0001).of(value)
         end
       end
 
       it "invalidates cached model_matrix when parent moves via pos=" do
-        parent = Engine::GameObject.create(pos: Vector[0, 0, 0])
-        child = Engine::GameObject.create(pos: Vector[10, 0, 0], parent: parent)
+        parent = Engine::GameObject.create(pos: CGLM::Vec3[0, 0, 0])
+        child = Engine::GameObject.create(pos: CGLM::Vec3[10, 0, 0], parent: parent)
 
         # Cache the child's model matrix
         initial_matrix = child.model_matrix
-        expect(initial_matrix[3, 0]).to be_within(0.0001).of(10) # x position
+        expect(initial_matrix[0, 3]).to be_within(0.0001).of(10) # x position
 
         # Move the parent
-        parent.pos = Vector[100, 0, 0]
+        parent.pos = CGLM::Vec3[100, 0, 0]
 
         # Child's model matrix should now reflect parent's new position
         updated_matrix = child.model_matrix
-        expect(updated_matrix[3, 0]).to be_within(0.0001).of(110) # 10 + 100
+        expect(updated_matrix[0, 3]).to be_within(0.0001).of(110) # 10 + 100
 
         # Verify the matrix object itself changed (cache invalidated)
         expect(updated_matrix).not_to equal(initial_matrix)
       end
 
       it "invalidates cached model_matrix when parent moves via x=" do
-        parent = Engine::GameObject.create(pos: Vector[0, 0, 0])
-        child = Engine::GameObject.create(pos: Vector[10, 0, 0], parent: parent)
+        parent = Engine::GameObject.create(pos: CGLM::Vec3[0, 0, 0])
+        child = Engine::GameObject.create(pos: CGLM::Vec3[10, 0, 0], parent: parent)
 
         initial_matrix = child.model_matrix
-        expect(initial_matrix[3, 0]).to be_within(0.0001).of(10)
+        expect(initial_matrix[0, 3]).to be_within(0.0001).of(10)
 
         parent.x = 100
 
         updated_matrix = child.model_matrix
-        expect(updated_matrix[3, 0]).to be_within(0.0001).of(110)
+        expect(updated_matrix[0, 3]).to be_within(0.0001).of(110)
         expect(updated_matrix).not_to equal(initial_matrix)
       end
 
       it "invalidates cached model_matrix when grandparent moves" do
-        grandparent = Engine::GameObject.create(pos: Vector[0, 0, 0])
-        parent = Engine::GameObject.create(pos: Vector[10, 0, 0], parent: grandparent)
-        child = Engine::GameObject.create(pos: Vector[5, 0, 0], parent: parent)
+        grandparent = Engine::GameObject.create(pos: CGLM::Vec3[0, 0, 0])
+        parent = Engine::GameObject.create(pos: CGLM::Vec3[10, 0, 0], parent: grandparent)
+        child = Engine::GameObject.create(pos: CGLM::Vec3[5, 0, 0], parent: parent)
 
         initial_matrix = child.model_matrix
-        expect(initial_matrix[3, 0]).to be_within(0.0001).of(15) # 0 + 10 + 5
+        expect(initial_matrix[0, 3]).to be_within(0.0001).of(15) # 0 + 10 + 5
 
         grandparent.x = 100
 
         updated_matrix = child.model_matrix
-        expect(updated_matrix[3, 0]).to be_within(0.0001).of(115) # 100 + 10 + 5
+        expect(updated_matrix[0, 3]).to be_within(0.0001).of(115) # 100 + 10 + 5
         expect(updated_matrix).not_to equal(initial_matrix)
       end
 
       it "invalidates cached model_matrix when parent rotates" do
-        parent = Engine::GameObject.create(pos: Vector[0, 0, 0])
-        child = Engine::GameObject.create(pos: Vector[10, 0, 0], parent: parent)
+        parent = Engine::GameObject.create(pos: CGLM::Vec3[0, 0, 0])
+        child = Engine::GameObject.create(pos: CGLM::Vec3[10, 0, 0], parent: parent)
 
         initial_matrix = child.model_matrix
-        expect(initial_matrix[3, 0]).to be_within(0.0001).of(10) # x = 10
-        expect(initial_matrix[3, 1]).to be_within(0.0001).of(0)  # y = 0
+        expect(initial_matrix[0, 3]).to be_within(0.0001).of(10) # x = 10
+        expect(initial_matrix[1, 3]).to be_within(0.0001).of(0)  # y = 0
 
         # Rotate parent 90 degrees around z-axis
-        parent.rotation = Engine::Quaternion.from_euler(Vector[0, 0, 90])
+        parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 0, 90])
 
         updated_matrix = child.model_matrix
         # After 90 degree z rotation, child at (10,0) rotates
-        expect(updated_matrix[3, 0]).to be_within(0.0001).of(0)
-        expect(updated_matrix[3, 1].abs).to be_within(0.0001).of(10)
+        expect(updated_matrix[0, 3]).to be_within(0.0001).of(0)
+        expect(updated_matrix[1, 3].abs).to be_within(0.0001).of(10)
         expect(updated_matrix).not_to equal(initial_matrix)
       end
 
       it "invalidates cached model_matrix when parent scales" do
-        parent = Engine::GameObject.create(pos: Vector[0, 0, 0])
-        child = Engine::GameObject.create(pos: Vector[10, 0, 0], parent: parent)
+        parent = Engine::GameObject.create(pos: CGLM::Vec3[0, 0, 0])
+        child = Engine::GameObject.create(pos: CGLM::Vec3[10, 0, 0], parent: parent)
 
         initial_matrix = child.model_matrix
-        expect(initial_matrix[3, 0]).to be_within(0.0001).of(10)
+        expect(initial_matrix[0, 3]).to be_within(0.0001).of(10)
 
-        parent.scale = Vector[2, 2, 2]
+        parent.scale = CGLM::Vec3[2, 2, 2]
 
         updated_matrix = child.model_matrix
-        expect(updated_matrix[3, 0]).to be_within(0.0001).of(20) # 10 * 2
+        expect(updated_matrix[0, 3]).to be_within(0.0001).of(20) # 10 * 2
         expect(updated_matrix).not_to equal(initial_matrix)
       end
     end
@@ -356,25 +356,25 @@ describe Engine::GameObject do
 
   describe "#right, #up and #forward" do
     it "returns the direction vectors of the object" do
-      object = Engine::GameObject.create(pos: Vector[10, 20, 0], rotation: Vector[0, 0, 0])
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20, 0], rotation: CGLM::Vec3[0, 0, 0])
 
-      expect((object.right - Vector[1, 0, 0]).magnitude).to be_within(0.0001).of(0)
-      expect((object.up - Vector[0, 1, 0]).magnitude).to be_within(0.0001).of(0)
-      expect((object.forward - Vector[0, 0, 1]).magnitude).to be_within(0.0001).of(0)
+      expect((object.right - CGLM::Vec3[1, 0, 0]).magnitude).to be_within(0.0001).of(0)
+      expect((object.up - CGLM::Vec3[0, 1, 0]).magnitude).to be_within(0.0001).of(0)
+      expect((object.forward - CGLM::Vec3[0, 0, 1]).magnitude).to be_within(0.0001).of(0)
     end
 
     it "returns the direction vectors of the object when rotated" do
-      object = Engine::GameObject.create(pos: Vector[10, 20, 0], rotation: Vector[0, 90, 0])
+      object = Engine::GameObject.create(pos: CGLM::Vec3[10, 20, 0], rotation: CGLM::Vec3[0, 90, 0])
 
-      expect((object.right - Vector[0, 0, 1]).magnitude).to be_within(0.0001).of(0)
-      expect((object.up - Vector[0, 1, 0]).magnitude).to be_within(0.0001).of(0)
-      expect((object.forward - Vector[-1, 0, 0]).magnitude).to be_within(0.0001).of(0)
+      expect((object.right - CGLM::Vec3[0, 0, 1]).magnitude).to be_within(0.0001).of(0)
+      expect((object.up - CGLM::Vec3[0, 1, 0]).magnitude).to be_within(0.0001).of(0)
+      expect((object.forward - CGLM::Vec3[-1, 0, 0]).magnitude).to be_within(0.0001).of(0)
 
-      object.rotation = Engine::Quaternion.from_euler(Vector[90, 0, 0])
+      object.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[90, 0, 0])
 
-      expect((object.right - Vector[1, 0, 0]).magnitude).to be_within(0.0001).of(0)
-      expect((object.up - Vector[0, 0, -1]).magnitude).to be_within(0.0001).of(0)
-      expect((object.forward - Vector[0, 1, 0]).magnitude).to be_within(0.0001).of(0)
+      expect((object.right - CGLM::Vec3[1, 0, 0]).magnitude).to be_within(0.0001).of(0)
+      expect((object.up - CGLM::Vec3[0, 0, -1]).magnitude).to be_within(0.0001).of(0)
+      expect((object.forward - CGLM::Vec3[0, 1, 0]).magnitude).to be_within(0.0001).of(0)
     end
   end
 
@@ -452,20 +452,20 @@ describe Engine::GameObject do
 
   describe "#rotate_around" do
     it "rotates the object around the z axis" do
-      object = Engine::GameObject.create(rotation: Vector[1, 2, 3])
+      object = Engine::GameObject.create(rotation: CGLM::Vec3[1, 2, 3])
 
-      object.rotate_around(Vector[0, 0, 1], 90)
+      object.rotate_around(CGLM::Vec3[0, 0, 1], 90)
 
-      expect(object.rotation).to eq((Engine::Quaternion.from_angle_axis(90, Vector[0, 0, 1]) * Engine::Quaternion.from_euler(Vector[1, 2, 3])))
+      expect(object.rotation).to eq((Engine::Quaternion.from_angle_axis(90, CGLM::Vec3[0, 0, 1]) * Engine::Quaternion.from_euler(CGLM::Vec3[1, 2, 3])))
     end
 
     it "rotates the object around multiple axes" do
-      object = Engine::GameObject.create(rotation: Vector[1, 2, 3])
+      object = Engine::GameObject.create(rotation: CGLM::Vec3[1, 2, 3])
 
-      object.rotate_around(Vector[0, 1, 1], 90)
+      object.rotate_around(CGLM::Vec3[0, 1, 1], 90)
 
       expect(object.rotation)
-        .to eq((Engine::Quaternion.from_angle_axis(90, Vector[0, 1, 1]) * Engine::Quaternion.from_euler(Vector[1, 2, 3])))
+        .to eq((Engine::Quaternion.from_angle_axis(90, CGLM::Vec3[0, 1, 1]) * Engine::Quaternion.from_euler(CGLM::Vec3[1, 2, 3])))
     end
   end
 

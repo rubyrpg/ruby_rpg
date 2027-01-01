@@ -11,10 +11,10 @@ module ShrinkRacer
     end
 
     def update(delta_time)
-      flat_pos = Vector[game_object.pos[0], game_object.pos[2]]
+      flat_pos = CGLM::Vec2[game_object.pos[0], game_object.pos[2]]
 
       TreeCollider.colliders.each do |tree|
-        flat_tree_pos = Vector[tree.game_object.pos[0], tree.game_object.pos[2]]
+        flat_tree_pos = CGLM::Vec2[tree.game_object.pos[0], tree.game_object.pos[2]]
         dist = (flat_tree_pos - flat_pos).magnitude
         if dist < (@radius * game_object.scale[0]) + tree.radius
           @car_controller.collide(tree.game_object.pos)
@@ -22,7 +22,7 @@ module ShrinkRacer
       end
 
       CoinCollider.colliders.each do |coin|
-        flat_coin_pos = Vector[coin.game_object.pos[0], coin.game_object.pos[2]]
+        flat_coin_pos = CGLM::Vec2[coin.game_object.pos[0], coin.game_object.pos[2]]
         dist = (flat_coin_pos - flat_pos).magnitude
         if dist < (@radius * game_object.scale[0]) + coin.radius
           coin.game_object.destroy!

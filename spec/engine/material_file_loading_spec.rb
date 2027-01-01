@@ -38,7 +38,7 @@ describe "Material file loading" do
         :_class: Hash
         :value:
           colour:
-            :_class: Vector
+            :_class: CGLM::Vec3
             :value:
               - 1.0
               - 2.0
@@ -62,6 +62,6 @@ describe "Material file loading" do
     expect(material.uuid).to eq("test-material-001")
     expect(material.shader).to eq(mock_shader)
     expect(material.send(:floats)).to eq({ "roughness" => 0.8 })
-    expect(material.send(:vec3s)).to eq({ "colour" => Vector[1.0, 2.0, 3.0] })
+    expect(material.send(:vec3s)).to eq({ "colour" => CGLM::Vec3[1.0, 2.0, 3.0] })
   end
 end

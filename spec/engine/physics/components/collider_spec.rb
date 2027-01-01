@@ -46,17 +46,17 @@ describe "Physics colliders" do
     end
 
     it "applies an offset center" do
-      collider = described_class.create(radius: 0.5, center: Vector[1, 0, 0], density: 1.0)
+      collider = described_class.create(radius: 0.5, center: CGLM::Vec3[1, 0, 0], density: 1.0)
       rigidbody = Engine::Physics::Components::Rigidbody.create
       Engine::GameObject.create(components: [rigidbody, collider])
 
-      expect(Vector[*rigidbody.body.local_center_of_mass]).to be_vector(Vector[1, 0, 0])
+      expect(rigidbody.body.local_center_of_mass).to be_vector(CGLM::Vec3[1, 0, 0])
     end
   end
 
   describe Engine::Physics::Components::CubeCollider do
     it "creates a default cube collider as a hull with mass from its density" do
-      collider = described_class.create(half_extents: Vector[1, 2, 3], density: 1.0)
+      collider = described_class.create(half_extents: CGLM::Vec3[1, 2, 3], density: 1.0)
       rigidbody = Engine::Physics::Components::Rigidbody.create
       Engine::GameObject.create(components: [rigidbody, collider])
 
@@ -65,10 +65,10 @@ describe "Physics colliders" do
     end
 
     it "creates an offset and rotated box shape" do
-      rotation = Engine::Quaternion.from_euler(Vector[0, 90, 0])
+      rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
       collider = described_class.create(
-        half_extents: Vector[0.5, 0.5, 0.5],
-        center: Vector[3, 0, 0],
+        half_extents: CGLM::Vec3[0.5, 0.5, 0.5],
+        center: CGLM::Vec3[3, 0, 0],
         rotation: rotation,
         density: 1.0
       )
@@ -76,12 +76,12 @@ describe "Physics colliders" do
       Engine::GameObject.create(components: [rigidbody, collider])
 
       expect(rigidbody.mass).to be_within(1e-3).of(1.0)
-      expect(Vector[*rigidbody.body.local_center_of_mass]).to be_vector(Vector[3, 0, 0])
+      expect(rigidbody.body.local_center_of_mass).to be_vector(CGLM::Vec3[3, 0, 0])
     end
 
     it "rejects invalid half extents" do
-      expect { described_class.create(half_extents: Vector[1, 0, 1]) }.to raise_error(ArgumentError)
-      expect { described_class.create(half_extents: Vector[1, 1]) }.to raise_error(ArgumentError)
+      expect { described_class.create(half_extents: CGLM::Vec3[1, 0, 1]) }.to raise_error(ArgumentError)
+      expect { described_class.create(half_extents: CGLM::Vec3[1, 1]) }.to raise_error(ArgumentError)
     end
   end
 
@@ -105,7 +105,7 @@ describe "Physics colliders" do
 
   describe "compound colliders" do
     it "attaches descendant colliders to the nearest rigidbody as shapes" do
-      root_collider = Engine::Physics::Components::CubeCollider.create(half_extents: Vector[0.5, 0.5, 0.5], density: 1.0)
+      root_collider = Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[0.5, 0.5, 0.5], density: 1.0)
       rigidbody = Engine::Physics::Components::Rigidbody.create(gravity_scale: 0.0)
       root = Engine::GameObject.create(
         name: "Compound",
@@ -115,7 +115,7 @@ describe "Physics colliders" do
       child = Engine::GameObject.create(
         name: "ChildCollider",
         parent: root,
-        pos: Vector[1, 0, 0],
+        pos: CGLM::Vec3[1, 0, 0],
         components: [child_collider]
       )
 
@@ -125,25 +125,25 @@ describe "Physics colliders" do
       expect(root_collider.body).to eq(rigidbody.body)
       expect(rigidbody.mass).to be_within(1e-3).of(1.0 + 4.0 / 3.0 * Math::PI * 0.5**3)
 
-      hit = Engine::Physics.raycast(Vector[2, 0, 0], Vector[-1, 0, 0], max_distance: 5.0)
+      hit = Engine::Physics.raycast(CGLM::Vec3[2, 0, 0], CGLM::Vec3[-1, 0, 0], max_distance: 5.0)
       expect(hit.collider).to eq(child_collider)
-      expect(hit.point).to be_vector(Vector[1.5, 0, 0])
+      expect(hit.point).to be_vector(CGLM::Vec3[1.5, 0, 0])
       expect(child).not_to be_nil
     end
 
     it "keeps child collider offsets in the body's local space when the body is rotated" do
       rigidbody = Engine::Physics::Components::Rigidbody.create(gravity_scale: 0.0)
-      root = Engine::GameObject.create(rotation: Vector[0, 0, 90], components: [
+      root = Engine::GameObject.create(rotation: CGLM::Vec3[0, 0, 90], components: [
         rigidbody,
-        Engine::Physics::Components::CubeCollider.create(half_extents: Vector[0.25, 0.25, 0.25])
+        Engine::Physics::Components::CubeCollider.create(half_extents: CGLM::Vec3[0.25, 0.25, 0.25])
       ])
       child_collider = Engine::Physics::Components::SphereCollider.create(radius: 0.5)
-      Engine::GameObject.create(parent: root, pos: Vector[1, 0, 0], components: [child_collider])
+      Engine::GameObject.create(parent: root, pos: CGLM::Vec3[1, 0, 0], components: [child_collider])
 
       # Engine's Z rotation maps local +X to world -Y.
-      hit = Engine::Physics.raycast(Vector[0, -2, 0], Vector[0, 1, 0], max_distance: 5.0)
+      hit = Engine::Physics.raycast(CGLM::Vec3[0, -2, 0], CGLM::Vec3[0, 1, 0], max_distance: 5.0)
       expect(hit.collider).to eq(child_collider)
-      expect(hit.point).to be_vector(Vector[0, -1.5, 0], tolerance: 1e-3)
+      expect(hit.point).to be_vector(CGLM::Vec3[0, -1.5, 0], tolerance: 1e-3)
     end
 
     it "removes a child's shape when its collider is destroyed" do
@@ -162,12 +162,12 @@ describe "Physics colliders" do
     end
 
     it "creates a separate static body for a collider under a non-physics parent" do
-      parent = Engine::GameObject.create(pos: Vector[0, 5, 0])
+      parent = Engine::GameObject.create(pos: CGLM::Vec3[0, 5, 0])
       collider = Engine::Physics::Components::SphereCollider.create(radius: 1.0)
-      Engine::GameObject.create(parent: parent, pos: Vector[2, 0, 0], components: [collider])
+      Engine::GameObject.create(parent: parent, pos: CGLM::Vec3[2, 0, 0], components: [collider])
 
       expect(collider.body.type).to eq(:static)
-      expect(Vector[*collider.body.position]).to be_vector(Vector[2, 5, 0])
+      expect(collider.body.position).to be_vector(CGLM::Vec3[2, 5, 0])
     end
   end
 
@@ -175,12 +175,12 @@ describe "Physics colliders" do
     it "round-trips all collider types and their settings" do
       colliders = [
         Engine::Physics::Components::SphereCollider.create(
-          radius: 2.0, center: Vector[1, 2, 3], density: 3.0, friction: 0.1, restitution: 0.9,
+          radius: 2.0, center: CGLM::Vec3[1, 2, 3], density: 3.0, friction: 0.1, restitution: 0.9,
           sensor: true, contact_events: false, category_bits: 0b10, mask_bits: 0b11, group_index: 2
         ),
         Engine::Physics::Components::CubeCollider.create(
-          half_extents: Vector[1, 2, 3], center: Vector[-1, 0, 1],
-          rotation: Engine::Quaternion.from_euler(Vector[0, 90, 0]), density: 2.0
+          half_extents: CGLM::Vec3[1, 2, 3], center: CGLM::Vec3[-1, 0, 1],
+          rotation: Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0]), density: 2.0
         ),
         Engine::Physics::Components::CapsuleCollider.create(radius: 0.75, height: 3.0, density: 1.5)
       ]
@@ -202,9 +202,9 @@ describe "Physics colliders" do
     end
 
     it "round-trips a full scene graph including attached physics bodies" do
-      rigidbody = Engine::Physics::Components::Rigidbody.create(gravity_scale: 0.0, linear_velocity: Vector[1, 0, 0])
+      rigidbody = Engine::Physics::Components::Rigidbody.create(gravity_scale: 0.0, linear_velocity: CGLM::Vec3[1, 0, 0])
       collider = Engine::Physics::Components::SphereCollider.create(radius: 0.75, restitution: 0.5)
-      original = Engine::GameObject.create(name: "PhysicsBody", pos: Vector[4, 5, 6], components: [rigidbody, collider])
+      original = Engine::GameObject.create(name: "PhysicsBody", pos: CGLM::Vec3[4, 5, 6], components: [rigidbody, collider])
 
       serialized = Engine::Serialization::GraphSerializer.serialize(original)
       restored_objects = Engine::Serialization::GraphSerializer.deserialize(serialized)
@@ -212,7 +212,7 @@ describe "Physics colliders" do
       restored_collider = restored.components.find { |component| component.is_a?(Engine::Physics::Components::SphereCollider) }
       restored_rigidbody = restored.components.find { |component| component.is_a?(Engine::Physics::Components::Rigidbody) }
 
-      expect(restored.pos).to be_vector(Vector[4, 5, 6])
+      expect(restored.pos).to be_vector(CGLM::Vec3[4, 5, 6])
       expect(restored_rigidbody.body).to be_a(Box3D::Body)
       expect(restored_collider.shape).not_to be_nil
       expect(restored_rigidbody.body.shapes).to contain_exactly(restored_collider.shape)

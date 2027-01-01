@@ -147,8 +147,8 @@ module Engine
     end
 
     def self.mouse_delta
-      return Vector[0, 0] if @old_mouse_pos.nil?
-      return Vector[0, 0] unless @mouse_pos_updated
+      return CGLM::Vec2[0, 0] if @old_mouse_pos.nil?
+      return CGLM::Vec2[0, 0] unless @mouse_pos_updated
 
       @mouse_pos - @old_mouse_pos
     end
@@ -185,7 +185,7 @@ module Engine
       @mouse_pos_updated = true
       @old_mouse_pos = @mouse_pos
       # Y-down coordinate system: use GLFW y directly
-      @mouse_pos = Vector[x, y]
+      @mouse_pos = CGLM::Vec2[x, y]
     end
 
     def self.mouse_button_callback(button, action)

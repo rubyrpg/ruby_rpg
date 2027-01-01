@@ -124,10 +124,23 @@ describe Engine::Serialization::ObjectSerializer do
         attr_reader :position
       end
 
-      obj = klass.create(position: Vector[1.0, 2.0, 3.0])
+      obj = klass.create(position: CGLM::Vec3[1.0, 2.0, 3.0])
       result = described_class.serialize(obj)
 
-      expect(result[:position]).to eq({ _class: "Vector", value: [1.0, 2.0, 3.0] })
+      expect(result[:position]).to eq({ _class: "CGLM::Vec3", value: [1.0, 2.0, 3.0] })
+    end
+
+    it "serializes two-dimensional vectors" do
+      klass = Class.new do
+        include Engine::Serializable
+        serialize :position
+        attr_reader :position
+      end
+
+      obj = klass.create(position: CGLM::Vec2[1.0, 2.0])
+      result = described_class.serialize(obj)
+
+      expect(result[:position]).to eq({ _class: "CGLM::Vec2", value: [1.0, 2.0] })
     end
 
     it "serializes matrices" do
@@ -137,10 +150,16 @@ describe Engine::Serialization::ObjectSerializer do
         attr_reader :transform
       end
 
-      obj = klass.create(transform: Matrix[[1, 0], [0, 1]])
+      transform = CGLM::Mat4.new([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1
+      ])
+      obj = klass.create(transform: transform)
       result = described_class.serialize(obj)
 
-      expect(result[:transform]).to eq({ _class: "Matrix", value: [[1, 0], [0, 1]] })
+      expect(result[:transform]).to eq({ _class: "CGLM::Mat4", value: transform.to_a })
     end
 
     it "serializes quaternions" do
@@ -301,12 +320,12 @@ describe Engine::Serialization::ObjectSerializer do
       data = {
         _class: "TestVector",
         uuid: "vec-123",
-        position: { _class: "Vector", value: [1.0, 2.0, 3.0] }
+        position: { _class: "CGLM::Vec3", value: [1.0, 2.0, 3.0] }
       }
 
       result = described_class.deserialize(data)
 
-      expect(result.position).to eq(Vector[1.0, 2.0, 3.0])
+      expect(result.position).to eq(CGLM::Vec3[1.0, 2.0, 3.0])
     end
 
     it "deserializes matrices" do
@@ -318,15 +337,21 @@ describe Engine::Serialization::ObjectSerializer do
       stub_const("TestMatrix", klass)
       Engine::Serializable.register_class(klass)
 
+      transform = CGLM::Mat4.new([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1
+      ])
       data = {
         _class: "TestMatrix",
         uuid: "mat-123",
-        transform: { _class: "Matrix", value: [[1, 2], [3, 4]] }
+        transform: { _class: "CGLM::Mat4", value: transform.to_a }
       }
 
       result = described_class.deserialize(data)
 
-      expect(result.transform).to eq(Matrix[[1, 2], [3, 4]])
+      expect(result.transform).to eq(transform)
     end
 
     it "deserializes quaternions" do

@@ -3,7 +3,7 @@
 module Engine
   module StandardObjects
     module Plane
-      def self.create(pos: Vector[0, 0, 0], rotation: 0, scale: Vector[1, 1, 1], components: [], material: nil, parent: nil)
+      def self.create(pos: CGLM::Vec3[0, 0, 0], rotation: 0, scale: CGLM::Vec3[1, 1, 1], components: [], material: nil, parent: nil)
         Engine::GameObject.create(
           name: "Plane",
           pos: pos,
