@@ -38,7 +38,7 @@ describe "Material file loading" do
         :_class: Hash
         :value:
           colour:
-            :_class: Vector
+            :_class: CGLM::Vec3
             :value:
               - 1.0
               - 2.0

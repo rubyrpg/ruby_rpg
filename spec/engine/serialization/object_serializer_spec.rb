@@ -328,26 +328,6 @@ describe Engine::Serialization::ObjectSerializer do
       expect(result.position).to eq(CGLM::Vec3[1.0, 2.0, 3.0])
     end
 
-    it "deserializes legacy Vector values by dimension" do
-      klass = Class.new do
-        include Engine::Serializable
-        serialize :position
-        attr_reader :position
-      end
-      stub_const("TestLegacyVector", klass)
-      Engine::Serializable.register_class(klass)
-
-      data = {
-        _class: "TestLegacyVector",
-        uuid: "vec-legacy-123",
-        position: { _class: "Vector", value: [1.0, 2.0, 3.0] }
-      }
-
-      result = described_class.deserialize(data)
-
-      expect(result.position).to eq(CGLM::Vec3[1.0, 2.0, 3.0])
-    end
-
     it "deserializes matrices" do
       klass = Class.new do
         include Engine::Serializable
