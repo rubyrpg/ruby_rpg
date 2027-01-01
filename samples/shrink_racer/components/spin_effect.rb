@@ -16,10 +16,10 @@ module ShrinkRacer
     def update(delta_time)
       if @spin_time < 1
         sign = { left: 1.0, right: -1.0 }[@spin_direction]
-        game_object.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 360 * sign, 0] * @spin_time)
+        game_object.rotation = CGLM::Quat.from_euler(CGLM::Vec3[0, 360 * sign, 0] * @spin_time, degrees: true)
         @spin_time += delta_time / SPIN_DURATION
       else
-        game_object.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 0, 0])
+        game_object.rotation = CGLM::Quat.identity
       end
     end
   end

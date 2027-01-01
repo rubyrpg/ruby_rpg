@@ -16,7 +16,7 @@ describe Engine::GameObject do
     it "sets the rotation of the object" do
       object = Engine::GameObject.create(rotation: 90)
 
-      expect(object.rotation.to_euler).to be_vector(CGLM::Vec3[0, 0, 90])
+      expect(object.euler_angles).to be_vector(CGLM::Vec3[0, 0, 90])
     end
 
     it "sets the name of the object" do
@@ -116,7 +116,7 @@ describe Engine::GameObject do
 
   describe "#world_rotation" do
     it "returns the local rotation when there is no parent" do
-      rotation = Engine::Quaternion.from_euler(CGLM::Vec3[10, 20, 30])
+      rotation = CGLM::Quat.from_euler(CGLM::Vec3[10, 20, 30], degrees: true)
       object = Engine::GameObject.create(rotation: rotation)
 
       expect(object.world_rotation.same_rotation?(rotation, 1e-5)).to be(true)
@@ -136,7 +136,7 @@ describe Engine::GameObject do
       child = Engine::GameObject.create(rotation: CGLM::Vec3[10, 0, 0], parent: parent)
 
       initial = child.world_rotation
-      parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
+      parent.rotation = CGLM::Quat.from_euler(CGLM::Vec3[0, 90, 0], degrees: true)
 
       expect(child.world_rotation.same_rotation?(initial, 1e-5)).to be(false)
       expect(
@@ -190,14 +190,14 @@ describe Engine::GameObject do
         expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to eq(CGLM::Vec3[230, 60, 0])
 
         parent.pos = CGLM::Vec3[0, 0, 0]
-        parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
+        parent.rotation = CGLM::Quat.from_euler(CGLM::Vec3[0, 90, 0], degrees: true)
         object.pos = CGLM::Vec3[0, 0, 0]
 
         expect(parent.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to be_vector(CGLM::Vec3[0, 0, 10])
         expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to be_vector(CGLM::Vec3[0, 0, 10])
 
         parent.pos = CGLM::Vec3[0, 0, 0]
-        parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
+        parent.rotation = CGLM::Quat.from_euler(CGLM::Vec3[0, 90, 0], degrees: true)
         object.pos = CGLM::Vec3[10, 0, 0]
 
         expect(object.local_to_world_coordinate(CGLM::Vec3[10, 0, 0])).to be_vector(CGLM::Vec3[0, 0, 20])
@@ -299,7 +299,7 @@ describe Engine::GameObject do
         expect(initial_matrix[1, 3]).to be_within(0.0001).of(0)  # y = 0
 
         # Rotate parent 90 degrees around z-axis
-        parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 0, 90])
+        parent.rotation = CGLM::Quat.from_euler(CGLM::Vec3[0, 0, 90], degrees: true)
 
         updated_matrix = child.model_matrix
         # After 90 degree z rotation, child at (10,0) rotates
@@ -370,7 +370,7 @@ describe Engine::GameObject do
       expect((object.up - CGLM::Vec3[0, 1, 0]).magnitude).to be_within(0.0001).of(0)
       expect((object.forward - CGLM::Vec3[-1, 0, 0]).magnitude).to be_within(0.0001).of(0)
 
-      object.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[90, 0, 0])
+      object.rotation = CGLM::Quat.from_euler(CGLM::Vec3[90, 0, 0], degrees: true)
 
       expect((object.right - CGLM::Vec3[1, 0, 0]).magnitude).to be_within(0.0001).of(0)
       expect((object.up - CGLM::Vec3[0, 0, -1]).magnitude).to be_within(0.0001).of(0)
@@ -456,7 +456,7 @@ describe Engine::GameObject do
 
       object.rotate_around(CGLM::Vec3[0, 0, 1], 90)
 
-      expect(object.rotation).to eq((Engine::Quaternion.from_angle_axis(90, CGLM::Vec3[0, 0, 1]) * Engine::Quaternion.from_euler(CGLM::Vec3[1, 2, 3])))
+      expect(object.rotation).to eq((CGLM::Quat.from_axis_angle(CGLM::Vec3[0, 0, 1], 90 * Math::PI / 180) * CGLM::Quat.from_euler(CGLM::Vec3[1, 2, 3], degrees: true)))
     end
 
     it "rotates the object around multiple axes" do
@@ -465,7 +465,7 @@ describe Engine::GameObject do
       object.rotate_around(CGLM::Vec3[0, 1, 1], 90)
 
       expect(object.rotation)
-        .to eq((Engine::Quaternion.from_angle_axis(90, CGLM::Vec3[0, 1, 1]) * Engine::Quaternion.from_euler(CGLM::Vec3[1, 2, 3])))
+        .to eq((CGLM::Quat.from_axis_angle(CGLM::Vec3[0, 1, 1], 90 * Math::PI / 180) * CGLM::Quat.from_euler(CGLM::Vec3[1, 2, 3], degrees: true)))
     end
   end
 

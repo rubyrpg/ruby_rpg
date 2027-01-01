@@ -102,7 +102,7 @@ All colliders share these options:
 Geometry-specific options:
 
 - `SphereCollider.create(radius: 1.0, ...)`
-- `CubeCollider.create(half_extents: CGLM::Vec3[0.5, 0.5, 0.5], rotation: Engine::Quaternion.new(1, 0, 0, 0), ...)`
+- `CubeCollider.create(half_extents: CGLM::Vec3[0.5, 0.5, 0.5], rotation: CGLM::Quat.identity, ...)`
 - `CapsuleCollider.create(radius: 0.5, height: 2.0, ...)` - `height` is total height including caps
 
 Collider dimensions are explicit and independent of `GameObject#scale`.

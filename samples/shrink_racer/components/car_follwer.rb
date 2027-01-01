@@ -26,8 +26,8 @@ module ShrinkRacer
 
     def target_rotation
       @target.rotation *
-        Engine::Quaternion.from_euler(CGLM::Vec3[0, 180, 0]) *
-        Engine::Quaternion.from_angle_axis(10, game_object.right)
+        CGLM::Quat.from_euler(CGLM::Vec3[0, 180, 0], degrees: true) *
+        CGLM::Quat.from_axis_angle(game_object.right, 10 * Math::PI / 180)
     end
   end
 end

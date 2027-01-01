@@ -23,9 +23,9 @@ module Engine
       @cached_world_version ||= nil
       @created_at ||= Time.now
 
-      # Normalize rotation (handle Numeric/Quaternion/Vector)
+      # Normalize rotation (handle Numeric/CGLM::Quat/CGLM::Vec3)
       @rotation = normalize_rotation(@rotation)
-      @rotation_quaternion = Quaternion.from_euler(@rotation)
+      @rotation_quaternion = CGLM::Quat.from_euler(@rotation, degrees: true)
 
       # Normalize pos to ensure 3 components
       @pos = CGLM::Vec3[@pos[0], @pos[1], @pos[2] || 0]
@@ -49,8 +49,8 @@ module Engine
     def normalize_rotation(rotation)
       if rotation.is_a?(Numeric)
         CGLM::Vec3[0, 0, rotation]
-      elsif rotation.is_a?(Quaternion)
-        rotation.to_euler
+      elsif rotation.is_a?(CGLM::Quat)
+        rotation.to_euler * 180.0 / Math::PI
       else
         rotation
       end
@@ -106,15 +106,15 @@ module Engine
     end
 
     def rotation=(value)
-      raise "Rotation must be a Quaternion" unless value.is_a?(Quaternion)
+      raise "Rotation must be a CGLM::Quat" unless value.is_a?(CGLM::Quat)
 
       @rotation_quaternion = value
-      @rotation = value.to_euler
+      @rotation = value.to_euler * 180.0 / Math::PI
       @local_version += 1
     end
 
     def euler_angles
-      rotation.to_euler
+      rotation.to_euler * 180.0 / Math::PI
     end
 
     def x
@@ -167,7 +167,7 @@ module Engine
     end
 
     def rotate_around(axis, angle)
-      rotation_quaternion = Quaternion.from_angle_axis(angle, axis)
+      rotation_quaternion = CGLM::Quat.from_axis_angle(axis, angle * Math::PI / 180)
 
       self.rotation = rotation_quaternion * rotation
     end

@@ -10,7 +10,7 @@ module Engine
 
         def normalize_geometry
           @half_extents ||= CGLM::Vec3[0.5, 0.5, 0.5]
-          @rotation = Engine::Quaternion.new(1, 0, 0, 0) if @rotation.nil?
+          @rotation = CGLM::Quat.identity if @rotation.nil?
         end
 
         def validate_geometry!

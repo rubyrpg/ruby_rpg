@@ -11,7 +11,7 @@ module Engine
           raise ArgumentError, "Expected a quaternion as [x, y, z, w], got #{value.inspect}"
         end
 
-        Engine::Quaternion.from_xyzw(*coords.map(&:to_f)).normalize
+        CGLM::Quat.from_xyzw(*coords.map(&:to_f)).normalize
       end
 
       def box3d_quaternion(quaternion)
@@ -27,7 +27,7 @@ module Engine
         engine_quaternion.conjugate
       end
 
-      # Converts a physics-space rotation quaternion into an Engine::Quaternion
+      # Converts a physics-space rotation quaternion into a CGLM::Quat
       # suitable for assigning to GameObject#rotation.
       def physics_quaternion_to_engine(physics_quaternion)
         physics_quaternion.conjugate

@@ -58,7 +58,7 @@ module ShrinkRacer
         torque += 60
       end
 
-      game_object.rotation *= Engine::Quaternion.from_euler(CGLM::Vec3[0, torque, 0] * delta_time)
+      game_object.rotation *= CGLM::Quat.from_euler(CGLM::Vec3[0, torque, 0] * delta_time, degrees: true)
 
     end
 
