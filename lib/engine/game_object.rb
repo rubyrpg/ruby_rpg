@@ -1,5 +1,3 @@
-require "cglm_bindings"
-
 module Engine
   class GameObject
     include Serializable
