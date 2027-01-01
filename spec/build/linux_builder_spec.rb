@@ -75,6 +75,7 @@ RSpec.describe Engine::Build::LinuxBuilder do
       expect(script).to include("./configure --prefix=\"$WORK/ruby-base\" --enable-load-relative --disable-install-doc")
       expect(script).to include("https://cache.ruby-lang.org/pub/ruby/3.4/ruby-$RUBY_VERSION.tar.gz")
       expect(script).to include("cp -a \"$WORK/ruby-base\" \"$WORK/dist-ruby\"")
+      expect(script).to include("export PATH=\"$WORK/dist-ruby/bin:$PATH\"")
       expect(script).to include("unset RUBYOPT RUBYLIB RUBYGEMS_GEMDEPS GEM_HOME GEM_PATH")
       expect(script).to include("export BUNDLE_GEMFILE=\"$ROOT/Gemfile\"")
       expect(script).to include("export BUNDLE_WITHOUT=\"development:test\"")

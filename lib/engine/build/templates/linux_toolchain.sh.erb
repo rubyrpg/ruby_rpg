@@ -44,7 +44,7 @@ for var in $(env | awk -F= '/^(BUNDLE|BUNDLER)[A-Za-z0-9_]*=/ { print $1 }'); do
   unset "$var"
 done
 
-export PATH="$ROOT/$WORK/dist-ruby/bin:$PATH"
+export PATH="$WORK/dist-ruby/bin:$PATH"
 export BUNDLE_GEMFILE="$ROOT/Gemfile"
 export BUNDLE_WITHOUT="development:test"
 export BUNDLE_IGNORE_CONFIG="true"
