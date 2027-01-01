@@ -1,0 +1,115 @@
+name: Build Tool E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-e2e:
+    name: Package and run fixture (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Only the build tool's own stdlib-based code runs on the host; the
+      # fixture game has no gem dependencies so each platform toolchain gets
+      # exercised end to end.
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+          bundler-cache: false
+
+      - name: Cache relocatable Ruby (Linux)
+        if: runner.os == 'Linux'
+        uses: actions/cache@v4
+        with:
+          path: spec/fixtures/build_game/tmp/ruby_rpg_build/ruby-base
+          key: build-e2e-linux-ruby-${{ hashFiles('spec/fixtures/build_game/ruby_rpg.yml') }}
+
+      - name: Cache static dependencies (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/cache@v4
+        with:
+          path: spec/fixtures/build_game/tmp/ruby_rpg_build/static-deps
+          key: build-e2e-macos-static-${{ hashFiles('spec/fixtures/build_game/ruby_rpg.yml') }}
+
+      - name: Cache relocatable Ruby (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/cache@v4
+        with:
+          path: spec/fixtures/build_game/tmp/ruby_rpg_build/ruby-base
+          key: build-e2e-macos-ruby-${{ hashFiles('spec/fixtures/build_game/ruby_rpg.yml') }}
+
+      - name: Build package
+        run: ruby bin/build --root spec/fixtures/build_game --version e2e-ci --include-steam-appid
+
+      - name: Run packaged game (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf e2e-run && mkdir e2e-run
+          unzip -q spec/fixtures/build_game/dist/build_fixture-linux.zip -d e2e-run
+          test -f e2e-run/steam_appid.txt
+          test -f e2e-run/VERSION.txt
+          chmod +x e2e-run/build_fixture.sh
+          ./e2e-run/build_fixture.sh
+          cat e2e-run/build_fixture.log
+          grep -q "BUILD_E2E_OK" e2e-run/build_fixture.log
+          grep -q "native-extension-ok" e2e-run/build_fixture.log
+          grep -q '"version":"e2e-ci"' e2e-run/build_fixture.log
+
+      - name: Run packaged game (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf e2e-run && mkdir e2e-run
+          ditto -x -k spec/fixtures/build_game/dist/build_fixture-macos.zip e2e-run
+          test -f "e2e-run/Build Fixture.app/Contents/Resources/steam_appid.txt"
+          test -f "e2e-run/Build Fixture.app/Contents/Resources/VERSION.txt"
+          rm -f "$HOME/Library/Logs/build_fixture.log"
+          "e2e-run/Build Fixture.app/Contents/MacOS/build_fixture"
+          cat "$HOME/Library/Logs/build_fixture.log"
+          grep -q "BUILD_E2E_OK" "$HOME/Library/Logs/build_fixture.log"
+          grep -q "native-extension-ok" "$HOME/Library/Logs/build_fixture.log"
+          grep -q '"version":"e2e-ci"' "$HOME/Library/Logs/build_fixture.log"
+
+      - name: Run packaged game (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Remove-Item -Recurse -Force e2e-run -ErrorAction SilentlyContinue
+          Expand-Archive -Path spec/fixtures/build_game/dist/build_fixture-windows.zip -DestinationPath e2e-run
+          if (-not (Test-Path e2e-run/steam_appid.txt)) { throw "steam_appid.txt missing" }
+          if (-not (Test-Path e2e-run/VERSION.txt)) { throw "VERSION.txt missing" }
+          Remove-Item e2e-run/build_fixture.log -ErrorAction SilentlyContinue
+          $exe = (Resolve-Path "e2e-run/build_fixture.exe").Path
+          $process = Start-Process -FilePath $exe -PassThru -Wait
+          if ($process.ExitCode -ne 0) {
+            if (Test-Path e2e-run/build_fixture.log) { Get-Content e2e-run/build_fixture.log }
+            throw "Game exited with code $($process.ExitCode)"
+          }
+          Get-Content e2e-run/build_fixture.log
+          $log = Get-Content e2e-run/build_fixture.log -Raw
+          if ($log -notmatch "BUILD_E2E_OK") { throw "missing BUILD_E2E_OK" }
+          if ($log -notmatch "native-extension-ok") { throw "missing native-extension-ok" }
+          if ($log -notmatch '"version":"e2e-ci"') { throw "missing version stamp" }
+
+      - name: Upload artifact on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-e2e-${{ runner.os }}-artifact
+          path: spec/fixtures/build_game/dist/*.zip
+          retention-days: 3
+          if-no-files-found: ignore
