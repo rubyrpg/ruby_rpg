@@ -2,8 +2,6 @@
 
 module Engine::Components
   class DirectionLight < Engine::Component
-    include Engine::MatrixHelpers
-
     serialize :colour, :cast_shadows, :shadow_distance
 
     attr_reader :colour, :cast_shadows, :shadow_distance
@@ -90,11 +88,11 @@ module Engine::Components
       end
 
       # Create view matrix looking from light position toward center
-      view_matrix = look_at(light_pos, center, up)
+      view_matrix = CGLM::Mat4.look_at(light_pos, center, up)
 
       # Orthographic projection covering the shadow area
       half_size = @shadow_distance
-      proj_matrix = ortho(-half_size, half_size, -half_size, half_size, 0.1, @shadow_distance * 2)
+      proj_matrix = CGLM::Mat4.ortho(-half_size, half_size, -half_size, half_size, 0.1, @shadow_distance * 2)
 
       proj_matrix * view_matrix
     end

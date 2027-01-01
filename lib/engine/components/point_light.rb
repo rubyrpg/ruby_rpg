@@ -2,8 +2,6 @@
 
 module Engine::Components
   class PointLight < Engine::Component
-    include Engine::MatrixHelpers
-
     NR_SHADOW_CASTING_POINT_LIGHTS = 4
 
     # Cubemap face directions: +X, -X, +Y, -Y, +Z, -Z
@@ -68,11 +66,11 @@ module Engine::Components
 
     def compute_light_space_matrices
       light_pos = position
-      proj = perspective(Math::PI / 2.0, 1.0, shadow_near, shadow_far)
+      proj = CGLM::Mat4.perspective(Math::PI / 2.0, 1.0, shadow_near, shadow_far)
 
       CUBE_DIRECTIONS.map do |face|
         target = light_pos + face[:dir]
-        view = look_at(light_pos, target, face[:up])
+        view = CGLM::Mat4.look_at(light_pos, target, face[:up])
         proj * view
       end
     end

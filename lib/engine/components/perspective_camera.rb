@@ -30,7 +30,7 @@ module Engine::Components
 
     def projection
       fov_radians = @fov * Math::PI / 180.0
-      perspective(fov_radians, @aspect, @near, @far)
+      CGLM::Mat4.perspective(fov_radians, @aspect, @near, @far)
     end
 
     def view_matrix

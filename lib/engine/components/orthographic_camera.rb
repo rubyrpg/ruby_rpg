@@ -40,7 +40,7 @@ module Engine::Components
     def projection
       half_w = @width / 2.0
       half_h = @height / 2.0
-      ortho(-half_w, half_w, -half_h, half_h, @near, @far)
+      CGLM::Mat4.ortho(-half_w, half_w, -half_h, half_h, @near, @far)
     end
 
     def update(delta_time)
