@@ -25,7 +25,7 @@ module ShrinkRacer
 
     def update(delta_time)
       @current_time += delta_time
-      game_object.scale += 15.0 * (@target_scale - game_object.scale) * delta_time
+      game_object.scale += (@target_scale - game_object.scale) * 15.0 * delta_time
       update_debugger
 
       if @current_time - @last_collision_time > 0.5
@@ -97,7 +97,7 @@ module ShrinkRacer
       incident = (flat_tree_pos - flat_pos).normalize
       collision_speed = @speed.dot(incident)
       if collision_speed > 0
-        @speed -= collision_speed * incident * 1.8
+        @speed -= incident * collision_speed * 1.8
         @acceleration = 0
         @last_collision_time = @current_time
 
