@@ -17,6 +17,9 @@ module Engine
         "CGLM::Mat3" => CGLM::Mat3,
         "CGLM::Mat4" => CGLM::Mat4
       }.freeze
+      QUAT_CLASSES = {
+        "CGLM::Quat" => CGLM::Quat
+      }.freeze
 
       class << self
         def serialize(obj)
@@ -64,8 +67,8 @@ module Engine
             { _class: value.class.name, value: value.to_a }
           elsif MATRIX_CLASSES.key?(value.class.name)
             { _class: value.class.name, value: value.to_a }
-          elsif value.is_a?(Engine::Quaternion)
-            { _class: "Engine::Quaternion", value: [value.w, value.x, value.y, value.z] }
+          elsif QUAT_CLASSES.key?(value.class.name)
+            { _class: value.class.name, value: value.to_a }
           else
             { _class: value.class.name, value: value }
           end
@@ -86,8 +89,8 @@ module Engine
             klass[*data[:value]]
           elsif (klass = MATRIX_CLASSES[class_name])
             klass.new(data[:value])
-          elsif class_name == "Engine::Quaternion"
-            Engine::Quaternion.new(*data[:value])
+          elsif (klass = QUAT_CLASSES[class_name])
+            klass.new(data[:value])
           elsif class_name == "Hash"
             data[:value].transform_values { |v| deserialize_value(v) }
           elsif class_name == "Array"

@@ -65,7 +65,7 @@ describe "Physics colliders" do
     end
 
     it "creates an offset and rotated box shape" do
-      rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
+      rotation = CGLM::Quat.from_euler(CGLM::Vec3[0, 90, 0], degrees: true)
       collider = described_class.create(
         half_extents: CGLM::Vec3[0.5, 0.5, 0.5],
         center: CGLM::Vec3[3, 0, 0],
@@ -180,7 +180,7 @@ describe "Physics colliders" do
         ),
         Engine::Physics::Components::CubeCollider.create(
           half_extents: CGLM::Vec3[1, 2, 3], center: CGLM::Vec3[-1, 0, 1],
-          rotation: Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0]), density: 2.0
+          rotation: CGLM::Quat.from_euler(CGLM::Vec3[0, 90, 0], degrees: true), density: 2.0
         ),
         Engine::Physics::Components::CapsuleCollider.create(radius: 0.75, height: 3.0, density: 1.5)
       ]

@@ -12,7 +12,7 @@ module Cubes
     def update(delta_time)
       mouse_delta = Engine::Input.mouse_delta
       game_object.rotate_around(CGLM::Vec3[1, 0, 0], mouse_delta[1] * ROTATION_SPEED * delta_time)
-      game_object.rotation *= Engine::Quaternion.from_euler(CGLM::Vec3[0, mouse_delta[0], 0] * ROTATION_SPEED * delta_time)
+      game_object.rotation *= CGLM::Quat.from_euler(CGLM::Vec3[0, mouse_delta[0], 0] * ROTATION_SPEED * delta_time, degrees: true)
 
       if Engine::Input.key?(Engine::Input::KEY_A)
         game_object.pos -= game_object.right * MOVE_SPEED * delta_time

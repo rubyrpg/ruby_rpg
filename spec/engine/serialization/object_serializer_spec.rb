@@ -169,10 +169,10 @@ describe Engine::Serialization::ObjectSerializer do
         attr_reader :rotation
       end
 
-      obj = klass.create(rotation: Engine::Quaternion.new(1.0, 0.0, 0.0, 0.0))
+      obj = klass.create(rotation: CGLM::Quat.from_xyzw(0.0, 0.0, 0.0, 1.0))
       result = described_class.serialize(obj)
 
-      expect(result[:rotation]).to eq({ _class: "Engine::Quaternion", value: [1.0, 0.0, 0.0, 0.0] })
+      expect(result[:rotation]).to eq({ _class: "CGLM::Quat", value: [0.0, 0.0, 0.0, 1.0] })
     end
 
     it "uses serializable_data when defined on the object" do
@@ -366,13 +366,13 @@ describe Engine::Serialization::ObjectSerializer do
       data = {
         _class: "TestQuaternion",
         uuid: "quat-123",
-        rotation: { _class: "Engine::Quaternion", value: [0.707, 0.707, 0.0, 0.0] }
+        rotation: { _class: "CGLM::Quat", value: [0.707, 0.0, 0.0, 0.707] }
       }
 
       result = described_class.deserialize(data)
 
-      expect(result.rotation).to be_a(Engine::Quaternion)
-      expect(result.rotation.w).to eq(0.707)
+      expect(result.rotation).to be_a(CGLM::Quat)
+      expect(result.rotation.w).to be_within(1e-5).of(0.707)
     end
 
     it "returns UnresolvedRef for references" do

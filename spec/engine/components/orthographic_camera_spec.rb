@@ -39,7 +39,7 @@ describe Engine::Components::OrthographicCamera do
       initial_matrix = camera.matrix
 
       # Rotate the parent
-      parent.rotation = Engine::Quaternion.from_euler(CGLM::Vec3[0, 90, 0])
+      parent.rotation = CGLM::Quat.from_euler(CGLM::Vec3[0, 90, 0], degrees: true)
 
       # Simulate a frame update
       camera.update(0.016)

@@ -16,7 +16,7 @@ it automatically in the game loop before component updates.
 Key files:
 
 - `lib/engine/physics.rb` - world lifecycle, stepping, events and raycasts
-- `lib/engine/physics/type_conversion.rb` - engine/Box3D type and rotation convention conversion
+- `lib/engine/physics/type_conversion.rb` - engine/Box3D rotation convention conversion
 - `lib/engine/physics/components/` - `Rigidbody`, `SphereCollider`, `CubeCollider`, `CapsuleCollider`
 - `samples/physics/physics.rb` - runnable example
 
@@ -102,7 +102,7 @@ All colliders share these options:
 Geometry-specific options:
 
 - `SphereCollider.create(radius: 1.0, ...)`
-- `CubeCollider.create(half_extents: CGLM::Vec3[0.5, 0.5, 0.5], rotation: Engine::Quaternion.new(1, 0, 0, 0), ...)`
+- `CubeCollider.create(half_extents: CGLM::Vec3[0.5, 0.5, 0.5], rotation: CGLM::Quat.identity, ...)`
 - `CapsuleCollider.create(radius: 0.5, height: 2.0, ...)` - `height` is total height including caps
 
 Collider dimensions are explicit and independent of `GameObject#scale`.

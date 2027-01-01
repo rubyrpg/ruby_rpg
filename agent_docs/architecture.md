@@ -51,7 +51,7 @@ samples/                 # Example games
 ### GameObject (`lib/engine/game_object.rb`)
 - Central entity with hierarchical transform
 - Holds components, renderers, UI renderers
-- Transform: `pos`, `rotation` (Quaternion), `scale`
+- Transform: `pos`, `rotation` (CGLM::Quat), `scale`
 
 ### Component (`lib/engine/component.rb`)
 - Base class for all game logic

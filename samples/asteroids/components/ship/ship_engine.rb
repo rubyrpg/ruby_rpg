@@ -17,7 +17,7 @@ module Asteroids
       clamp_speed
       game_object.pos += @speed * delta_time
 
-      game_object.rotation *= Engine::Quaternion.from_euler(CGLM::Vec3[0, 0, torque * delta_time])
+      game_object.rotation *= CGLM::Quat.from_euler(CGLM::Vec3[0, 0, torque * delta_time], degrees: true)
     end
 
     private

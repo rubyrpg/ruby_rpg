@@ -10,7 +10,7 @@ module Engine
 
         def normalize_geometry
           @half_extents ||= CGLM::Vec3[0.5, 0.5, 0.5]
-          @rotation = Engine::Quaternion.new(1, 0, 0, 0) if @rotation.nil?
+          @rotation = CGLM::Quat.identity if @rotation.nil?
         end
 
         def validate_geometry!
@@ -27,7 +27,7 @@ module Engine
           body.create_box_shape(
             half_extents: @half_extents,
             center: center,
-            rotation: TypeConversion.box3d_quaternion(rotation),
+            rotation: rotation,
             **shape_options
           )
         end

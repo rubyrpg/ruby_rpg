@@ -44,7 +44,6 @@ require_relative 'engine/rendering/ui/stencil_manager'
 require_relative 'engine/rendering/instance_renderer'
 require_relative 'engine/screenshoter'
 require_relative 'engine/input'
-require_relative "engine/quaternion"
 require_relative 'engine/game_object'
 require_relative 'engine/texture'
 require_relative 'engine/material'
