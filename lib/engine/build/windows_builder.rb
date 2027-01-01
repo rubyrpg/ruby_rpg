@@ -72,22 +72,10 @@ module Engine
         File.write(launcher_c, render_launcher_c)
         exe_path = File.join(staging_dir, "#{project.name}.exe")
         runner.run("gcc", "-mwindows", "-O2", launcher_c, "-o", exe_path,
-                   env: compiler_env, chdir: work_dir)
+                   env: host_env, chdir: work_dir)
         unless File.file?(exe_path)
           raise Error, "gcc did not produce #{exe_path}"
         end
-      end
-
-      # RubyInstaller's Devkit ships gcc under the Ruby prefix but does not
-      # always put it on PATH, so add those directories when they exist.
-      def compiler_env
-        prefix = RbConfig::CONFIG["prefix"]
-        devkit_dirs = %w[msys64/ucrt64/bin msys64/mingw64/bin]
-                       .map { |dir| File.expand_path(dir, prefix) }
-                       .select { |dir| File.directory?(dir) }
-        return host_env if devkit_dirs.empty?
-
-        host_env("PATH" => (devkit_dirs + [ENV["PATH"]]).compact.join(File::PATH_SEPARATOR))
       end
 
       def render_launcher_c

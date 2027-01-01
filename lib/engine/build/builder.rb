@@ -115,7 +115,19 @@ module Engine
             env[key] = nil
           end
         end
+        env["PATH"] = host_path
         env.merge(extra)
+      end
+
+      # RubyInstaller's Devkit ships gcc under the Ruby prefix but does not
+      # always put it on PATH, so prepend it when present. This makes both
+      # `rake compile` for game extensions and the launcher gcc step work.
+      def host_path
+        prefix = RbConfig::CONFIG["prefix"]
+        devkit_dirs = %w[msys64/ucrt64/bin msys64/mingw64/bin msys64/usr/bin]
+                       .map { |dir| File.expand_path(dir, prefix) }
+                       .select { |dir| File.directory?(dir) }
+        (devkit_dirs + [ENV["PATH"]]).compact.join(File::PATH_SEPARATOR)
       end
 
       def bundle_env(extra = {})
