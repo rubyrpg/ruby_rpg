@@ -1,0 +1,7 @@
+/tmp/
+/dist/
+/Gemfile.lock
+/lib/*.so
+/lib/*.bundle
+/lib/*.dll
+/game/version.txt

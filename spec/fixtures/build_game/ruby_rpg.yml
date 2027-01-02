@@ -1,0 +1,13 @@
+name: build_fixture
+title: Build Fixture
+entry: bin/run
+include:
+  - bin
+  - game
+  - lib
+version_file: game/version.txt
+ruby_version: "3.4.4"
+libyaml_version: "0.2.5"
+openssl_version: "3.5.1"
+compile: auto
+linux_container: registry.gitlab.steamos.cloud/steamrt/sniper/sdk:latest

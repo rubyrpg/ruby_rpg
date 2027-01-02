@@ -1,0 +1,15 @@
+#!/bin/sh
+# Linux launcher: runs the game with the bundled relocatable Ruby.
+# Output goes to <%= log_file %>, matching the Windows launcher.
+set -e
+DIR="$(cd "$(dirname "$0")" && pwd)"
+export LD_LIBRARY_PATH="$DIR/vendor/linux${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# Ruby derives its default file encoding from the locale; the host's LANG
+# may name a locale that doesn't exist inside the Steam runtime container,
+# silently dropping Ruby to US-ASCII, so force UTF-8 via -E instead
+export LANG="${LANG:-C.UTF-8}"
+if [ -f "$DIR/vendor/linux/ca-certificates.crt" ]; then
+  export SSL_CERT_FILE="${SSL_CERT_FILE:-$DIR/vendor/linux/ca-certificates.crt}"
+fi
+cd "$DIR"
+exec "$DIR/ruby/bin/ruby" -EUTF-8 "$DIR/<%= entry %>" "$@" > "$DIR/<%= log_file %>" 2>&1

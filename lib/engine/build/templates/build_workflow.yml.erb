@@ -1,0 +1,156 @@
+name: "Build <%= title_yaml %> Executables"
+
+on:
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: 'Build Windows'
+        type: boolean
+        default: true
+        required: false
+      linux:
+        description: 'Build Linux'
+        type: boolean
+        default: true
+        required: false
+      macos:
+        description: 'Build macOS'
+        type: boolean
+        default: true
+        required: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - name: Generate version
+        id: v
+        run: echo "version=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+
+  build-windows:
+    if: ${{ inputs.windows }}
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '<%= ruby_minor %>'
+          bundler-cache: false
+
+      - name: Install gems
+        run: |
+          bundle config set --local without development test
+          bundle install
+
+      - name: Build package
+        run: bundle exec build --version "${{ needs.version.outputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: <%= name %>-windows
+          path: dist/<%= name %>-windows.zip
+          retention-days: 1
+
+  build-linux:
+    if: ${{ inputs.linux }}
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install host build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libglfw3-dev libglew-dev libffi-dev zip
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '<%= ruby_minor %>'
+          bundler-cache: false
+
+      - name: Install gems
+        run: |
+          bundle config set --local without development test
+          bundle install
+
+      - name: Cache relocatable Ruby
+        uses: actions/cache@v4
+        with:
+          path: tmp/ruby_rpg_build/ruby-base
+          key: <%= linux_cache_key %>
+
+      - name: Build package
+        run: bundle exec build --platform linux --linux-container "<%= linux_container %>" --version "${{ needs.version.outputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: <%= name %>-linux
+          path: dist/<%= name %>-linux.zip
+          retention-days: 1
+
+  build-macos:
+    if: ${{ inputs.macos }}
+    needs: version
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '<%= ruby_minor %>'
+          bundler-cache: false
+
+      - name: Install gems
+        run: |
+          bundle config set --local without development test
+          bundle install
+
+      - name: Cache static dependencies
+        uses: actions/cache@v4
+        with:
+          path: tmp/ruby_rpg_build/static-deps
+          key: <%= macos_static_cache_key %>
+
+      - name: Cache relocatable Ruby
+        uses: actions/cache@v4
+        with:
+          path: tmp/ruby_rpg_build/ruby-base
+          key: <%= macos_cache_key %>
+
+      - name: Build package
+        run: bundle exec build --version "${{ needs.version.outputs.version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: <%= name %>-macos
+          path: dist/<%= name %>-macos.zip
+          retention-days: 1
+
+  release:
+    needs: [version, build-windows, build-linux, build-macos]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && contains(needs.*.result, 'success') && (needs.build-windows.result == 'success' || needs.build-linux.result == 'success' || needs.build-macos.result == 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: <%= name %>-*
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.version }}
+          name: "<%= title_yaml %> ${{ needs.version.outputs.version }}"
+          files: artifacts/*
+          draft: false
+          prerelease: false

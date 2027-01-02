@@ -1,0 +1,9 @@
+#!/bin/sh
+# macOS launcher: runs the game with the Ruby bundled inside the .app.
+# Logs to ~/Library/Logs since the app bundle may live somewhere read-only.
+set -e
+DIR="$(cd "$(dirname "$0")/../Resources" && pwd)"
+cd "$DIR"
+# Apps launched from Finder/Steam get no locale, which would drop Ruby's
+# default file encoding to US-ASCII, so force UTF-8 via -E
+exec "$DIR/ruby/bin/ruby" -EUTF-8 "$DIR/<%= entry %>" "$@" > "$HOME/Library/Logs/<%= log_file %>" 2>&1
