@@ -37,7 +37,7 @@ module Engine
         name title entry include version_file ruby_version
         libyaml_version openssl_version bundle_id
         macos_version macos_min_version linux_libs linux_container
-        compile include_steam_appid
+        compile
       ].freeze
 
       attr_reader :root, :config_path, :name, :title, :entry, :includes,
@@ -47,9 +47,9 @@ module Engine
 
       # linux_container is the Docker image used for Linux builds (nil = build
       # natively on Linux). It can be overridden by the CLI.
-      attr_accessor :linux_container, :include_steam_appid
+      attr_accessor :linux_container
 
-      def self.load(root: Dir.pwd, config_path: nil, include_steam_appid: nil, linux_container: nil)
+      def self.load(root: Dir.pwd, config_path: nil, linux_container: nil)
         root = File.expand_path(root)
         config_path = if config_path
                         File.expand_path(config_path, root)
@@ -59,7 +59,6 @@ module Engine
 
         raw = read_config(config_path)
         project = new(root, config_path, raw)
-        project.include_steam_appid = include_steam_appid unless include_steam_appid.nil?
         project.linux_container = validate_linux_container(linux_container) unless linux_container.nil?
         project
       end
@@ -125,11 +124,6 @@ module Engine
         @compile_setting = raw.fetch("compile", "auto")
         unless [true, false, "auto"].include?(@compile_setting)
           raise ConfigError, "compile must be true, false or \"auto\""
-        end
-
-        @include_steam_appid = raw.fetch("include_steam_appid", false)
-        unless [true, false].include?(@include_steam_appid)
-          raise ConfigError, "include_steam_appid must be true or false"
         end
 
         freeze_lists

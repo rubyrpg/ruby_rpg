@@ -18,11 +18,6 @@ on:
         type: boolean
         default: true
         required: false
-      include_steam_appid:
-        description: 'Include steam_appid.txt (local testing only â€” leave unchecked for Steam-distributed builds)'
-        type: boolean
-        default: false
-        required: false
 
 jobs:
   version:
@@ -53,7 +48,7 @@ jobs:
           bundle install
 
       - name: Build package
-        run: bundle exec build --version "${{ needs.version.outputs.version }}" ${{ inputs.include_steam_appid && '--include-steam-appid' || '--no-include-steam-appid' }}
+        run: bundle exec build --version "${{ needs.version.outputs.version }}"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -91,7 +86,7 @@ jobs:
           key: <%= linux_cache_key %>
 
       - name: Build package
-        run: bundle exec build --platform linux --linux-container "<%= linux_container %>" --version "${{ needs.version.outputs.version }}" ${{ inputs.include_steam_appid && '--include-steam-appid' || '--no-include-steam-appid' }}
+        run: bundle exec build --platform linux --linux-container "<%= linux_container %>" --version "${{ needs.version.outputs.version }}"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -130,7 +125,7 @@ jobs:
           key: <%= macos_cache_key %>
 
       - name: Build package
-        run: bundle exec build --version "${{ needs.version.outputs.version }}" ${{ inputs.include_steam_appid && '--include-steam-appid' || '--no-include-steam-appid' }}
+        run: bundle exec build --version "${{ needs.version.outputs.version }}"
 
       - uses: actions/upload-artifact@v4
         with:

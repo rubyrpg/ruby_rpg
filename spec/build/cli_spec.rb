@@ -24,7 +24,7 @@ RSpec.describe Engine::Build::CLI do
     expect(status).to eq(0)
     expect(out).to include("--platform PLATFORM")
     expect(out).to include("--linux-container IMAGE")
-    expect(out).to include("--[no-]include-steam-appid")
+    expect(out).not_to include("steam_appid")
 
     status, out, = run_cli(["workflow", "--help"])
     expect(status).to eq(0)
@@ -99,7 +99,6 @@ RSpec.describe Engine::Build::CLI do
       artifact = File.join(root, "dist", "my_game-macos.zip")
 
       expect(Engine::Build::MacOSBuilder).to receive(:new) do |project, runner:, out:, version:, output_dir:|
-        expect(project.include_steam_appid).to be(true)
         expect(project.linux_container).to eq("image:tag")
         expect(version).to eq("v1.2.3")
         expect(output_dir).to eq(File.join(root, "out"))
@@ -110,7 +109,7 @@ RSpec.describe Engine::Build::CLI do
 
       status, out, err = run_cli(
         ["build", "--platform", "macos", "--linux-container", "image:tag",
-         "--include-steam-appid", "--version", "v1.2.3", "--output-dir", "out"],
+         "--version", "v1.2.3", "--output-dir", "out"],
         root: root
       )
       expect(status).to eq(0), err

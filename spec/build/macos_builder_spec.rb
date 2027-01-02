@@ -21,7 +21,6 @@ RSpec.describe Engine::Build::MacOSBuilder do
       bundle_id: com.example.my-game
       macos_version: "2.3.4"
       macos_min_version: "13.0"
-      include_steam_appid: true
     YAML
   end
 
@@ -29,7 +28,6 @@ RSpec.describe Engine::Build::MacOSBuilder do
     project_files.merge(
       "my_game/main.rb" => "puts 'hello'\n",
       "vendor/steam/libsteam_api.dylib" => "",
-      "steam_appid.txt" => "12345\n",
       "Rakefile" => "require 'rake/extensiontask'\nRake::ExtensionTask.new('my_game_ext')\n"
     )
   end
@@ -116,7 +114,6 @@ RSpec.describe Engine::Build::MacOSBuilder do
       expect(File.file?(File.join(resources, "vendor", "steam", "libsteam_api.dylib"))).to be(true)
       expect(File.read(File.join(resources, "my_game", "version.txt"))).to eq("20270101-120000\n")
       expect(File.read(File.join(resources, "VERSION.txt"))).to eq("20270101-120000\n")
-      expect(File.read(File.join(resources, "steam_appid.txt"))).to eq("12345\n")
 
       codesign_call = runner.find_call(:run, "codesign", "--force", "--deep", "-s", "-")
       expect(codesign_call).not_to be_nil

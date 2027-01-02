@@ -92,9 +92,6 @@ module Engine
           opts.on("--linux-container IMAGE", "Build Linux inside this Docker image (e.g. the sniper SDK)") do |v|
             options[:linux_container] = v
           end
-          opts.on("--[no-]include-steam-appid", "Include steam_appid.txt in the package (local testing only)") do |v|
-            options[:include_steam_appid] = v
-          end
           opts.on("-h", "--help", "Show this help") { options[:help] = true }
         end
 
@@ -174,7 +171,6 @@ module Engine
         Project.load(
           root: root,
           config_path: options[:config],
-          include_steam_appid: options[:include_steam_appid],
           linux_container: options[:linux_container]
         )
       end

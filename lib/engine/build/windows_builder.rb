@@ -35,7 +35,6 @@ module Engine
         run_ocran!(ocran_zip)
         extract_ocran!(ocran_zip)
         compile_launcher!
-        copy_steam_appid!(File.join(staging_dir, "steam_appid.txt"))
         write_version_txt!(staging_dir)
         package!
       end

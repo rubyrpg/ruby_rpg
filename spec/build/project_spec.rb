@@ -33,7 +33,6 @@ RSpec.describe Engine::Build::Project do
         expect(project.workflow_linux_container).to eq(described_class::DEFAULT_LINUX_CONTAINER)
         expect(project.bundle_id).to eq("com.rubyrpg.my-game")
         expect(project.compile?).to be(false)
-        expect(project.include_steam_appid).to be(false)
       end
     end
 
@@ -58,7 +57,6 @@ RSpec.describe Engine::Build::Project do
           - libcrypto.so.*
         linux_container: registry.gitlab.steamos.cloud/steamrt/sniper/sdk:latest
         compile: true
-        include_steam_appid: true
       YAML
       files = project_files.merge(
         "impulse_response/main.rb" => "",
@@ -81,7 +79,6 @@ RSpec.describe Engine::Build::Project do
         expect(project.linux_libs).to eq(["libssl.so.*", "libcrypto.so.*"])
         expect(project.linux_container).to eq("registry.gitlab.steamos.cloud/steamrt/sniper/sdk:latest")
         expect(project.compile?).to be(true)
-        expect(project.include_steam_appid).to be(true)
       end
     end
 
@@ -124,13 +121,18 @@ RSpec.describe Engine::Build::Project do
       end
     end
 
-    it "applies CLI overrides for steam_appid inclusion and linux container" do
+    it "applies the CLI override for the Linux container" do
       with_project(files: project_files) do |root|
-        project = described_class.load(root: root, include_steam_appid: true,
-                                               linux_container: "my-image:latest")
+        project = described_class.load(root: root, linux_container: "my-image:latest")
 
-        expect(project.include_steam_appid).to be(true)
         expect(project.linux_container).to eq("my-image:latest")
+      end
+    end
+
+    it "rejects the removed include_steam_appid setting" do
+      with_project(config: "include_steam_appid: true\n", files: project_files) do |root|
+        expect { described_class.load(root: root) }
+          .to raise_error(Engine::Build::ConfigError, /Unknown key\(s\).*include_steam_appid/)
       end
     end
 

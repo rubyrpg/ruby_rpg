@@ -50,7 +50,7 @@ jobs:
           key: build-e2e-macos-ruby-${{ hashFiles('spec/fixtures/build_game/ruby_rpg.yml') }}
 
       - name: Build package
-        run: ruby bin/build --root spec/fixtures/build_game --version e2e-ci --include-steam-appid
+        run: ruby bin/build --root spec/fixtures/build_game --version e2e-ci
 
       - name: Run packaged game (Linux)
         if: runner.os == 'Linux'
@@ -59,7 +59,6 @@ jobs:
           set -euo pipefail
           rm -rf e2e-run && mkdir e2e-run
           unzip -q spec/fixtures/build_game/dist/build_fixture-linux.zip -d e2e-run
-          test -f e2e-run/steam_appid.txt
           test -f e2e-run/VERSION.txt
           chmod +x e2e-run/build_fixture.sh
           ./e2e-run/build_fixture.sh
@@ -75,7 +74,6 @@ jobs:
           set -euo pipefail
           rm -rf e2e-run && mkdir e2e-run
           ditto -x -k spec/fixtures/build_game/dist/build_fixture-macos.zip e2e-run
-          test -f "e2e-run/Build Fixture.app/Contents/Resources/steam_appid.txt"
           test -f "e2e-run/Build Fixture.app/Contents/Resources/VERSION.txt"
           rm -f "$HOME/Library/Logs/build_fixture.log"
           "e2e-run/Build Fixture.app/Contents/MacOS/build_fixture"
@@ -90,7 +88,6 @@ jobs:
         run: |
           Remove-Item -Recurse -Force e2e-run -ErrorAction SilentlyContinue
           Expand-Archive -Path spec/fixtures/build_game/dist/build_fixture-windows.zip -DestinationPath e2e-run
-          if (-not (Test-Path e2e-run/steam_appid.txt)) { throw "steam_appid.txt missing" }
           if (-not (Test-Path e2e-run/VERSION.txt)) { throw "VERSION.txt missing" }
           Remove-Item e2e-run/build_fixture.log -ErrorAction SilentlyContinue
           $exe = (Resolve-Path "e2e-run/build_fixture.exe").Path

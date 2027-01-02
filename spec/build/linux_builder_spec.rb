@@ -26,7 +26,6 @@ RSpec.describe Engine::Build::LinuxBuilder do
     project_files.merge(
       "my_game/main.rb" => "puts 'hello'\n",
       "vendor/steam/libsteam_api.so" => "",
-      "steam_appid.txt" => "12345\n",
       "Rakefile" => "require 'rake/extensiontask'\nRake::ExtensionTask.new('my_game_ext')\n"
     )
   end
@@ -45,10 +44,8 @@ RSpec.describe Engine::Build::LinuxBuilder do
     File.write(File.join(libs, "ca-certificates.crt"), "certs")
   end
 
-  def build_project(root, include_steam_appid: false, linux_container: nil, capture_output: "")
-    project = Engine::Build::Project.load(root: root,
-                                          include_steam_appid: include_steam_appid,
-                                          linux_container: linux_container)
+  def build_project(root, linux_container: nil, capture_output: "")
+    project = Engine::Build::Project.load(root: root, linux_container: linux_container)
     runner = fake_runner(capture_output: capture_output) do |call|
       if call[:type] == :run && call[:cmd].first == "zip"
         FileUtils.mkdir_p(File.dirname(call[:cmd][2]))
@@ -65,7 +62,7 @@ RSpec.describe Engine::Build::LinuxBuilder do
     allow(Engine::Build::Host).to receive(:linux?).and_return(true)
     with_project(config: config, files: files) do |root|
       prepare_work_dir(root)
-      builder, runner = build_project(root, include_steam_appid: true)
+      builder, runner = build_project(root)
       artifact = builder.build
 
       expect(artifact).to eq(File.join(root, "dist", "my_game-linux.zip"))
@@ -103,7 +100,6 @@ RSpec.describe Engine::Build::LinuxBuilder do
       expect(File.file?(File.join(staging, "vendor", "linux", "ca-certificates.crt"))).to be(true)
       expect(File.file?(File.join(staging, "vendor", "steam", "libsteam_api.so"))).to be(true)
       expect(File.read(File.join(staging, "VERSION.txt"))).to eq("20270101-120000\n")
-      expect(File.read(File.join(staging, "steam_appid.txt"))).to eq("12345\n")
       expect(File.read(File.join(staging, "my_game", "version.txt"))).to eq("20270101-120000\n")
 
       launcher = File.read(File.join(staging, "my_game.sh"))

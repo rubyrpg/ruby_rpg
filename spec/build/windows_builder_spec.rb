@@ -29,8 +29,7 @@ RSpec.describe Engine::Build::WindowsBuilder do
       "controller_config/game_actions.vdf" => "",
       "vendor/steam/steam_api64.dll" => "",
       "vendor/steam/libsteam_api.so" => "",
-      "Rakefile" => "require 'rake/extensiontask'\nRake::ExtensionTask.new('steam_native')\n",
-      "steam_appid.txt" => "12345\n"
+      "Rakefile" => "require 'rake/extensiontask'\nRake::ExtensionTask.new('steam_native')\n"
     )
   end
 
@@ -39,8 +38,8 @@ RSpec.describe Engine::Build::WindowsBuilder do
     allow(Engine::Build::Host).to receive(:ruby_abi).and_return("3.4.0")
   end
 
-  def run_build(root, include_steam_appid: false, runner: nil)
-    project = Engine::Build::Project.load(root: root, include_steam_appid: include_steam_appid)
+  def run_build(root, runner: nil)
+    project = Engine::Build::Project.load(root: root)
     runner ||= fake_runner do |call|
       if call[:type] == :run && call[:cmd].first == "gcc"
         exe = call[:cmd][call[:cmd].index("-o") + 1]
@@ -58,7 +57,7 @@ RSpec.describe Engine::Build::WindowsBuilder do
 
   it "builds a packaged zip with the native launcher, version file and ocran payload" do
     with_project(config: config, files: files) do |root|
-      builder, runner, archiver = run_build(root, include_steam_appid: true)
+      builder, runner, archiver = run_build(root)
       artifact = builder.build
 
       expect(artifact).to eq(File.join(root, "dist", "impulse_response-windows.zip"))
@@ -109,29 +108,17 @@ RSpec.describe Engine::Build::WindowsBuilder do
       expect(File.file?(File.join(staging, "impulse_response.exe"))).to be(true)
       expect(File.file?(File.join(staging, "src", "bin", "run"))).to be(true)
       expect(File.read(File.join(staging, "VERSION.txt"))).to eq("20270101-120000\n")
-      expect(File.read(File.join(staging, "steam_appid.txt"))).to eq("12345\n")
       expect(File.file?(File.join(staging, "bin", "x64-ucrt-ruby340.dll"))).to be(true)
       expect(archiver.creates).to eq([[staging, artifact]])
     end
   end
 
-  it "omits steam_appid.txt by default and skips compile when there is no extension task" do
+  it "skips compile when there is no extension task" do
     with_project(config: config, files: files.reject { |path, _| path == "Rakefile" }) do |root|
       builder, runner, = run_build(root)
       builder.build
 
-      staging = File.join(root, "tmp", "ruby_rpg_build", "staged")
-      expect(File.exist?(File.join(staging, "steam_appid.txt"))).to be(false)
       expect(runner.find_call(:run, "rake", "compile")).to be_nil
-    end
-  end
-
-  it "fails with a clear error when --include-steam-appid is requested but the file is missing" do
-    with_project(config: config, files: files.reject { |path, _| path == "steam_appid.txt" }) do |root|
-      builder, = run_build(root, include_steam_appid: true)
-
-      expect { builder.build }
-        .to raise_error(Engine::Build::Error, /steam_appid\.txt not found/)
     end
   end
 

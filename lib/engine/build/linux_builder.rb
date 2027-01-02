@@ -112,7 +112,6 @@ module Engine
         end
 
         write_launcher!
-        copy_steam_appid!(File.join(staging_dir, "steam_appid.txt"))
         write_version_txt!(staging_dir)
       end
 

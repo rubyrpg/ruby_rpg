@@ -204,7 +204,6 @@ module Engine
 
         copy_dir(dist_ruby, File.join(resources, "ruby"))
         copy_includes!(resources)
-        copy_steam_appid!(File.join(resources, "steam_appid.txt"))
         write_version_txt!(resources)
       end
 

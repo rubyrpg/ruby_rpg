@@ -68,18 +68,6 @@ module Engine
         File.write(File.join(dest_root, "VERSION.txt"), "#{version}\n")
       end
 
-      def copy_steam_appid!(dest_path)
-        return unless project.include_steam_appid
-
-        source = File.join(project.root, "steam_appid.txt")
-        unless File.file?(source)
-          raise Error, "steam_appid.txt not found at #{source} (required by --include-steam-appid)"
-        end
-        FileUtils.mkdir_p(File.dirname(dest_path))
-        FileUtils.cp(source, dest_path)
-        log "Included steam_appid.txt"
-      end
-
       # Copies every include path (and the entry script if not covered by an
       # include) from the game root into dest_root, preserving relative paths.
       def copy_includes!(dest_root)
